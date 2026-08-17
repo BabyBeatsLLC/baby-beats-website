@@ -1,0 +1,169 @@
+# Baby Beats Ultrasound &amp; Boutique
+
+Marketing site for Baby Beats Ultrasound &amp; Boutique, Las Cruces, New Mexico.
+
+The site is overwhelmingly static HTML. The single dynamic feature is the booking form on
+`/contact`, which posts to a minimal API endpoint that sends two emails through SendGrid — one
+to the studio, one confirmation back to the expectant mother.
+
+## Layout
+
+```
+BabyBeats.slnx
+src/BabyBeats.Web/
+  Program.cs                    static files, clean URLs, rate limiting, POST /api/booking
+  Booking/
+    BookingRequest.cs           form payload and validation rules
+    SendGridOptions.cs          configuration binding
+    BookingNotifier.cs          SendGrid v3 REST call and both email bodies
+  web.config                    IIS compression, MIME types, request limits
+  appsettings.json              SendGrid settings (API key intentionally blank)
+  wwwroot/
+    index.html services.html pricing.html about.html faq.html contact.html 404.html
+    css/site.css                the whole design system
+    js/site.js                  nav, scroll reveals, BPM ticker, form submission
+    img/                        logo, favicon, studio and boutique photography
+```
+
+No build step, no Node toolchain, and no third-party NuGet packages — SendGrid is called over
+plain `HttpClient`, so `dotnet publish` is the entire pipeline.
+
+## Running locally
+
+```powershell
+dotnet run --project src\BabyBeats.Web
+```
+
+Then open the URL printed in the console (`http://localhost:5137` by default).
+
+Without a SendGrid API key the form returns HTTP 502 and the page shows the "please call the
+studio" message. Everything else works offline.
+
+### From VS Code
+
+Open the `BabyBeatsWebsite` folder (not `src`) so the `.vscode` config is picked up.
+
+- **F5** — builds, starts on <http://localhost:5137>, opens a browser, and attaches the
+  debugger. Breakpoints in `Program.cs` and `BookingNotifier.cs` are hit.
+- **Ctrl+Shift+B** — build only.
+- **Ctrl+Shift+P → Tasks: Run Task → `watch`** — `dotnet watch`, which rebuilds and restarts
+  when you change C# code.
+
+**Editing content does not need any of that.** The pages, CSS and JS are plain files read from
+disk on every request, and caching is disabled in Development, so save the file and press
+refresh in the browser. No rebuild, no restart. Only C# changes require a restart.
+
+`dotnet watch` does not trigger a browser reload for changes to files under `wwwroot` — it only
+watches compiled sources — so a manual refresh is the loop for content work.
+
+To exercise the API, open `src/BabyBeats.Web/BabyBeats.Web.http` and use the **Send Request**
+links (needs the REST Client extension, which `.vscode/extensions.json` recommends). It covers
+the success path, validation failures, the honeypot and the rate limit.
+
+## Configuring SendGrid
+
+`FromEmail` must be a **verified sender identity** in your SendGrid account or the API will
+reject the send with a 403.
+
+Never put the API key in `appsettings.json`. Use one of:
+
+```powershell
+# local development
+dotnet user-secrets set "SendGrid:ApiKey" "SG.xxxxx" --project src\BabyBeats.Web
+
+# production — set on the IIS site, then recycle the app pool
+setx SendGrid__ApiKey "SG.xxxxx" /M
+```
+
+Double underscore is the separator for nested keys in environment variables.
+
+| Setting | Meaning |
+| --- | --- |
+| `SendGrid:ApiKey` | API key with Mail Send permission |
+| `SendGrid:FromEmail` | Verified sender the mail comes from |
+| `SendGrid:ToEmail` | Studio inbox that receives booking requests |
+| `SendGrid:SendConfirmationToVisitor` | Send the courtesy copy to the mother (default `true`) |
+
+Check configuration at any time with `GET /api/health`, which reports whether a key is present
+without revealing it.
+
+## Deploying
+
+`deploy.bat` publishes and pushes the site to the production VM over Web Deploy. It prompts for
+the password, which is never stored, echoed, or written to disk.
+
+```powershell
+.\deploy.bat -WhatIf    # ask the server what would change, change nothing
+.\deploy.bat            # deploy for real
+```
+
+Defaults are `datahoney-vm-prod-1.eastus.cloudapp.azure.com`, site `www.babybeatsllc.com`,
+user `babybeatsllc.admin`; override with `-Server`, `-SiteName`, `-UserName`. The batch file is a
+thin wrapper around `deploy.ps1` — call the script directly from CI (passing `-Password` as a
+SecureString), or set `BABYBEATS_NOPAUSE=1` so the double-click convenience `pause` cannot hang
+an automated run.
+
+The sync deliberately preserves two things on the server so a deploy never destroys
+configuration: the `logs\` folder, and `appsettings.Production.json`. Putting the SendGrid key
+in that file is therefore the simplest way to configure production — it survives every deploy.
+
+`-enableRule:AppOffline` drops an `app_offline.htm` during the copy, which is what makes IIS
+release the locked `BabyBeats.Web.dll`. Without it the deploy fails with a file-in-use error.
+
+## Setting up IIS on the server
+
+1. Install the **ASP.NET Core Hosting Bundle** for .NET 10 on the server. This registers the
+   `AspNetCoreModuleV2` handler that `web.config` expects. Restart IIS afterwards
+   (`net stop was /y && net start w3svc`).
+2. Publish:
+
+   ```powershell
+   dotnet publish src\BabyBeats.Web -c Release -o publish
+   ```
+
+3. Copy the contents of `publish\` to the site folder, e.g. `C:\inetpub\BabyBeats`.
+4. Point an IIS site at that folder. Set the application pool to **No Managed Code** — the app
+   runs in-process under the ASP.NET Core Module, not the .NET Framework CLR.
+5. Give the app pool identity read access to the folder.
+6. Set `SendGrid__ApiKey` as a machine environment variable (or in the site's
+   Configuration Editor) and recycle the pool.
+
+`dotnet publish` rewrites the `aspNetCore` element in `web.config` with the real process path
+and leaves the compression, MIME and request-limit settings intact.
+
+### Notes on the hosting setup
+
+- **Clean URLs.** `/services` is rewritten to `/services.html` by middleware, so no IIS URL
+  Rewrite module is required.
+- **Routing order matters.** `UseRouting()` is called explicitly *after* the static file
+  middleware. Auto-inserted routing would select the catch-all fallback endpoint first, and
+  `StaticFileMiddleware` stands down whenever an endpoint is already selected — every page
+  would 404.
+- **Rate limiting.** The booking endpoint allows 5 submissions per IP per 10 minutes and
+  returns 429 beyond that. Behind a reverse proxy you would need forwarded-headers handling
+  for this to partition on the real client IP.
+- **Spam.** A hidden `website` honeypot field silently accepts and discards bot submissions,
+  returning the normal success response so the bot does not retry.
+- **CSP.** A restrictive Content-Security-Policy is set in middleware. It permits framing from
+  `https://www.google.com` for the map embed on the contact page. Adding any third-party
+  script or font would require amending it.
+
+## Editing content
+
+Every page is hand-written HTML sharing one stylesheet, so the header and footer are duplicated
+across the seven pages. When changing navigation, address, phone or hours, update all of them.
+
+Brand colours are sampled from the studio logo and defined once as custom properties at the top
+of `css/site.css`: pink `#F0909C`, charcoal `#5A5A5C`.
+
+The teddy bear is inline SVG rather than an image so its heart can beat — a `lubdub` keyframe on
+the heart group, a `stroke-dashoffset` sweep on the EKG trace, and staggered opacity on the
+probe waves. All of it is disabled under `prefers-reduced-motion`.
+
+## Content disclaimer
+
+The site copy, pricing, credentials, statistics and testimonials were written as prototype
+content and are **not factual**. Review and replace everything before going live — in
+particular the medical and safety claims, the ARDMS/RDMS credential statements, the
+Maternal-Fetal Medicine over-read claim, the address, and the phone number, which is currently
+a reserved fictional number.

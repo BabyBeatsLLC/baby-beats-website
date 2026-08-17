@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // F5. Builds, starts on http://localhost:5137, opens your browser, breakpoints work.
+      "name": "Baby Beats (debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/BabyBeats.Web/bin/Debug/net10.0/BabyBeats.Web.dll",
+      "cwd": "${workspaceFolder}/src/BabyBeats.Web",
+      "stopAtEntry": false,
+      "launchSettingsFilePath": "${workspaceFolder}/src/BabyBeats.Web/Properties/launchSettings.json",
+      "launchSettingsProfile": "http",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    {
+      // Attach to a site already started by the "watch" task.
+      "name": "Baby Beats (attach to running)",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "BabyBeats.Web.exe"
+    }
+  ]
+}

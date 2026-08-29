@@ -1,6 +1,6 @@
 # Baby Beats Ultrasound &amp; Boutique
 
-Marketing site for Baby Beats Ultrasound &amp; Boutique, Las Cruces, New Mexico.
+Marketing site for Baby Beats Ultrasound &amp; Boutique, Alamogordo, New Mexico.
 
 The site is overwhelmingly static HTML. The single dynamic feature is the booking form on
 `/contact`, which posts to a minimal API endpoint that sends two emails through SendGrid — one

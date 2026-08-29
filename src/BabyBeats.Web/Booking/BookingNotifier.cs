@@ -182,7 +182,7 @@ public sealed class SendGridBookingNotifier(
          Talk soon,
          Marta Gibbs, RDMS
          Baby Beats Ultrasound & Boutique
-         Las Cruces, New Mexico
+         Alamogordo, New Mexico
          (575) 555-0142
          """;
 
@@ -211,7 +211,7 @@ public sealed class SendGridBookingNotifier(
                     Talk soon,<br>
                     <strong style="color:#5a5a5c">Marta Gibbs, RDMS</strong><br>
                     <span style="font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;color:#8a8a8e">
-                      Baby Beats Ultrasound &amp; Boutique &middot; Las Cruces, New Mexico &middot; (575) 555-0142
+                      Baby Beats Ultrasound &amp; Boutique &middot; Alamogordo, New Mexico &middot; (575) 555-0142
                     </span>
                   </p>
                 </div>

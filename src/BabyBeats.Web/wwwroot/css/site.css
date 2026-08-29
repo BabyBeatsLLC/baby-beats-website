@@ -542,7 +542,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .site-footer h4 { color: #fff; font-family: var(--sans); font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 18px; }
 .site-footer a { color: #D9D8DA; text-decoration: none; }
 .site-footer a:hover { color: var(--pink-soft); }
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 40px; }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .site-footer .brand__name { color: #fff; }
 .site-footer .brand__tag { color: #A3A2A6; }

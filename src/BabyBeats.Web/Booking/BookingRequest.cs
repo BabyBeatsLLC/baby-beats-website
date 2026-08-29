@@ -29,8 +29,6 @@ public sealed class BookingRequest
     [StringLength(2000)]
     public string? Message { get; set; }
 
-    public bool MilitaryFamily { get; set; }
-
     /// <summary>
     /// Hidden field no human ever sees. Bots fill every input they find, so a
     /// non-empty value here means the submission is automated.

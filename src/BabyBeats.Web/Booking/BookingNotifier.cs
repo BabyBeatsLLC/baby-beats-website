@@ -122,7 +122,6 @@ public sealed class SendGridBookingNotifier(
          Package:         {Or(r.Package, "not selected")}
          How far along:   {Or(r.Weeks, "not given")}
          Preferred time:  {Or(r.PreferredDay, "no preference")}
-         Military family: {(r.MilitaryFamily ? "Yes" : "No")}
 
          Message:
          {Or(r.Message, "(none)")}
@@ -133,9 +132,6 @@ public sealed class SendGridBookingNotifier(
     private static string BuildStudioHtml(BookingRequest r)
     {
         var e = HtmlEncoder.Default;
-        var military = r.MilitaryFamily
-            ? "<p style=\"margin:16px 0 0;padding:10px 14px;background:#fdf0f2;border-left:3px solid #f0909c;border-radius:4px;color:#5a5a5c\"><strong>Military family.</strong> Apply the 15% service discount.</p>"
-            : "";
 
         return $"""
                 <div style="font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#3c3c3e;max-width:560px">
@@ -151,7 +147,6 @@ public sealed class SendGridBookingNotifier(
                   </table>
                   <h3 style="color:#5a5a5c;font-weight:600;margin:24px 0 6px;font-size:15px">Message</h3>
                   <p style="margin:0;white-space:pre-wrap;line-height:1.6">{e.Encode(Or(r.Message, "(none)"))}</p>
-                  {military}
                 </div>
                 """;
 
@@ -183,7 +178,7 @@ public sealed class SendGridBookingNotifier(
          Marta Gibbs, RDMS
          Baby Beats Ultrasound & Boutique
          Alamogordo, New Mexico
-         (575) 555-0142
+         (575) 494-5594
          """;
 
     private static string BuildVisitorHtml(BookingRequest r)
@@ -211,7 +206,7 @@ public sealed class SendGridBookingNotifier(
                     Talk soon,<br>
                     <strong style="color:#5a5a5c">Marta Gibbs, RDMS</strong><br>
                     <span style="font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;color:#8a8a8e">
-                      Baby Beats Ultrasound &amp; Boutique &middot; Alamogordo, New Mexico &middot; (575) 555-0142
+                      Baby Beats Ultrasound &amp; Boutique &middot; Alamogordo, New Mexico &middot; (575) 494-5594
                     </span>
                   </p>
                 </div>

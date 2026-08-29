@@ -120,7 +120,6 @@
     if (status) status.classList.remove("is-shown");
 
     var data = Object.fromEntries(new FormData(form).entries());
-    data.militaryFamily = form.elements.militaryFamily.checked;
 
     if (submit) {
       submit.setAttribute("aria-busy", "true");
@@ -155,15 +154,15 @@
         }
 
         if (result.status === 429) {
-          showStatus("bad", "That is a few requests in a short time. Please call the studio at (575) 555-0142 and we will take care of you.");
+          showStatus("bad", "That is a few requests in a short time. Please call the studio at (575) 494-5594 and we will take care of you.");
           return;
         }
 
         showStatus("bad", result.body.message ||
-          "We could not send that just now. Please call the studio at (575) 555-0142 and we will take care of you.");
+          "We could not send that just now. Please call the studio at (575) 494-5594 and we will take care of you.");
       })
       .catch(function () {
-        showStatus("bad", "Your connection dropped before we could send that. Please try again, or call (575) 555-0142.");
+        showStatus("bad", "Your connection dropped before we could send that. Please try again, or call (575) 494-5594.");
       })
       .finally(function () {
         if (submit) {

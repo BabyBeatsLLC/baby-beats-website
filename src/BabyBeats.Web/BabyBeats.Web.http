@@ -16,8 +16,7 @@ Content-Type: application/json
   "package": "Hello Soon",
   "weeks": "about 29 weeks",
   "preferredDay": "Thursday evening",
-  "message": "My husband is deployed and I would love for him to see her.",
-  "militaryFamily": true
+  "message": "It is our first, and we are a little nervous. Cannot wait to see her."
 }
 
 ### Validation failure — expect 400 with per-field errors.

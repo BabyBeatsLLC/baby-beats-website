@@ -134,7 +134,7 @@ app.MapPost("/api/booking", async (
     return delivered
         ? Results.Ok(new BookingResponse(true, "Thank you — your request is on its way."))
         : Results.Json(
-            new BookingResponse(false, "We could not send that just now. Please call the studio at (575) 555-0142 and we will take care of you."),
+            new BookingResponse(false, "We could not send that just now. Please call the studio at (575) 494-5594 and we will take care of you."),
             statusCode: StatusCodes.Status502BadGateway);
 })
 .RequireRateLimiting("booking");

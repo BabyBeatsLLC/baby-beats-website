@@ -200,7 +200,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 .bear .eye  { fill: var(--pink); stroke: none; }
 .bear .heart { transform-box: fill-box; transform-origin: center; }
-.brand__mark .line { stroke-width: 9; }
+.brand__mark .line { stroke-width: 5; }
 
 /* a real lub-dub: strong beat, quick second beat, then rest */
 @keyframes lubdub {

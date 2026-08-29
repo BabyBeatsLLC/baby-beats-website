@@ -5,3 +5,4 @@ publish/
 .vs/
 appsettings.Production.json
 appsettings.*.local.json
+App_Data/

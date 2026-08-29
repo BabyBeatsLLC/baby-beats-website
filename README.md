@@ -3,8 +3,10 @@
 Marketing site for Baby Beats Ultrasound &amp; Boutique, Alamogordo, New Mexico.
 
 The site is overwhelmingly static HTML. The single dynamic feature is the booking form on
-`/contact`, which posts to a minimal API endpoint that sends two emails through SendGrid — one
-to the studio, one confirmation back to the expectant mother.
+`/contact`, which posts to a minimal API endpoint that emails the studio one message with the
+request and the expectant mother one confirmation copy. Mail goes out over SMTP (Gmail by
+default). Every submission is also appended to `App_Data/bookings.jsonl` the moment it arrives,
+so a mail failure never loses a booking.
 
 ## Layout
 
@@ -14,10 +16,11 @@ src/BabyBeats.Web/
   Program.cs                    static files, clean URLs, rate limiting, POST /api/booking
   Booking/
     BookingRequest.cs           form payload and validation rules
-    SendGridOptions.cs          configuration binding
-    BookingNotifier.cs          SendGrid v3 REST call and both email bodies
+    SmtpOptions.cs              SMTP configuration binding
+    BookingLog.cs               appends every request to App_Data/bookings.jsonl
+    BookingNotifier.cs          SMTP send, plus both email bodies
   web.config                    IIS compression, MIME types, request limits
-  appsettings.json              SendGrid settings (API key intentionally blank)
+  appsettings.json              SMTP settings (app password intentionally blank)
   wwwroot/
     index.html services.html pricing.html about.html faq.html contact.html 404.html
     css/site.css                the whole design system
@@ -25,8 +28,8 @@ src/BabyBeats.Web/
     img/                        logo, favicon, studio and boutique photography
 ```
 
-No build step, no Node toolchain, and no third-party NuGet packages — SendGrid is called over
-plain `HttpClient`, so `dotnet publish` is the entire pipeline.
+No build step, no Node toolchain, and no third-party NuGet packages — mail goes out through
+`System.Net.Mail.SmtpClient` in the BCL, so `dotnet publish` is the entire pipeline.
 
 ## Running locally
 
@@ -36,8 +39,9 @@ dotnet run --project src\BabyBeats.Web
 
 Then open the URL printed in the console (`http://localhost:5137` by default).
 
-Without a SendGrid API key the form returns HTTP 502 and the page shows the "please call the
-studio" message. Everything else works offline.
+Without an SMTP app password the form returns HTTP 502 and the page shows the "please call the
+studio" message — but the submission is still written to `App_Data/bookings.jsonl`. Everything
+else works offline.
 
 ### From VS Code
 
@@ -60,32 +64,45 @@ To exercise the API, open `src/BabyBeats.Web/BabyBeats.Web.http` and use the **S
 links (needs the REST Client extension, which `.vscode/extensions.json` recommends). It covers
 the success path, validation failures, the honeypot and the rate limit.
 
-## Configuring SendGrid
+## Configuring email
 
-`FromEmail` must be a **verified sender identity** in your SendGrid account or the API will
-reject the send with a 403.
+Mail is sent over SMTP. The defaults in `appsettings.json` target Gmail for
+`babybeatsllc@gmail.com`; only the app password is missing.
 
-Never put the API key in `appsettings.json`. Use one of:
+1. On the sending Google account, turn on **2-Step Verification**.
+2. Create an **app password** (Google Account → Security → App passwords). It is sixteen
+   characters, shown once.
+3. Give it to the app — never in `appsettings.json`:
 
 ```powershell
 # local development
-dotnet user-secrets set "SendGrid:ApiKey" "SG.xxxxx" --project src\BabyBeats.Web
+dotnet user-secrets set "Smtp:Password" "the sixteen char app password" --project src\BabyBeats.Web
 
 # production — set on the IIS site, then recycle the app pool
-setx SendGrid__ApiKey "SG.xxxxx" /M
+setx Smtp__Password "the sixteen char app password" /M
 ```
 
 Double underscore is the separator for nested keys in environment variables.
 
 | Setting | Meaning |
 | --- | --- |
-| `SendGrid:ApiKey` | API key with Mail Send permission |
-| `SendGrid:FromEmail` | Verified sender the mail comes from |
-| `SendGrid:ToEmail` | Studio inbox that receives booking requests |
-| `SendGrid:SendConfirmationToVisitor` | Send the courtesy copy to the mother (default `true`) |
+| `Smtp:Host` / `Smtp:Port` | SMTP server (default `smtp.gmail.com` / `587`, STARTTLS) |
+| `Smtp:User` | Mailbox that authenticates to SMTP |
+| `Smtp:Password` | App password for that mailbox — **set via secret/env var only** |
+| `Smtp:FromEmail` | From address; for Gmail this must equal `Smtp:User` |
+| `Smtp:ToEmail` | Inbox that receives booking requests |
+| `Smtp:SendConfirmationToVisitor` | Send the courtesy copy to the mother (default `true`) |
 
-Check configuration at any time with `GET /api/health`, which reports whether a key is present
-without revealing it.
+Sending "from" a `gmail.com` address is fine for the studio copy but can land the visitor
+confirmation in spam for some recipients. If a domain is available, use a From address at that
+domain and add its SPF/DKIM records.
+
+Check configuration at any time with `GET /api/health`, which reports `emailConfigured` without
+revealing the password.
+
+Every submission is appended to `App_Data/bookings.jsonl` (one JSON object per line) before mail
+is attempted, so requests are never lost to a delivery failure. That folder is gitignored; on
+IIS it must be writable by the app pool identity.
 
 ## Deploying
 
@@ -104,8 +121,10 @@ SecureString), or set `BABYBEATS_NOPAUSE=1` so the double-click convenience `pau
 an automated run.
 
 The sync deliberately preserves two things on the server so a deploy never destroys
-configuration: the `logs\` folder, and `appsettings.Production.json`. Putting the SendGrid key
-in that file is therefore the simplest way to configure production — it survives every deploy.
+configuration: the `logs\` folder, and `appsettings.Production.json`. Putting the SMTP app
+password in that file is therefore the simplest way to configure production — it survives every
+deploy. (Consider also excluding `App_Data\` from the sync so the booking log is not
+overwritten.)
 
 `-enableRule:AppOffline` drops an `app_offline.htm` during the copy, which is what makes IIS
 release the locked `BabyBeats.Web.dll`. Without it the deploy fails with a file-in-use error.
@@ -124,9 +143,10 @@ release the locked `BabyBeats.Web.dll`. Without it the deploy fails with a file-
 3. Copy the contents of `publish\` to the site folder, e.g. `C:\inetpub\BabyBeats`.
 4. Point an IIS site at that folder. Set the application pool to **No Managed Code** — the app
    runs in-process under the ASP.NET Core Module, not the .NET Framework CLR.
-5. Give the app pool identity read access to the folder.
-6. Set `SendGrid__ApiKey` as a machine environment variable (or in the site's
-   Configuration Editor) and recycle the pool.
+5. Give the app pool identity read access to the folder, and **write** access to `App_Data\`.
+6. Set `Smtp__Password` as a machine environment variable (or in the site's
+   Configuration Editor) and recycle the pool. Outbound TCP to `smtp.gmail.com:587` must be
+   allowed from the server.
 
 `dotnet publish` rewrites the `aspNetCore` element in `web.config` with the real process path
 and leaves the compression, MIME and request-limit settings intact.

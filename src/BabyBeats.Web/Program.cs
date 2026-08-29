@@ -5,17 +5,16 @@ using BabyBeats.Web.Booking;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<SendGridOptions>(builder.Configuration.GetSection(SendGridOptions.SectionName));
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
+builder.Services.AddScoped<IBookingNotifier, SmtpBookingNotifier>();
 
-builder.Services.AddHttpClient<IBookingNotifier, SendGridBookingNotifier>(client =>
-{
-    client.BaseAddress = new Uri("https://api.sendgrid.com/");
-    client.Timeout = TimeSpan.FromSeconds(15);
-});
+// Writes every submission to disk before mail is attempted, so a delivery failure never loses one.
+builder.Services.AddSingleton<BookingLog>();
 
 // The booking form is the only writable surface on the site, so it gets its own budget.
 builder.Services.AddRateLimiter(options =>
@@ -108,6 +107,7 @@ app.UseRateLimiter();
 app.MapPost("/api/booking", async (
     BookingRequest request,
     IBookingNotifier notifier,
+    BookingLog log,
     ILogger<Program> logger,
     CancellationToken cancellationToken) =>
 {
@@ -129,6 +129,9 @@ app.MapPost("/api/booking", async (
         return Results.ValidationProblem(errors);
     }
 
+    // Persist first: even if e-mail delivery fails, the request survives on disk.
+    await log.SaveAsync(request, cancellationToken);
+
     var delivered = await notifier.SendAsync(request, cancellationToken);
 
     return delivered
@@ -139,10 +142,10 @@ app.MapPost("/api/booking", async (
 })
 .RequireRateLimiting("booking");
 
-app.MapGet("/api/health", (IConfiguration config) => Results.Ok(new
+app.MapGet("/api/health", (IOptions<SmtpOptions> smtp) => Results.Ok(new
 {
     status = "ok",
-    sendGridConfigured = !string.IsNullOrWhiteSpace(config["SendGrid:ApiKey"]),
+    emailConfigured = smtp.Value.IsConfigured,
     utc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
 }));
 

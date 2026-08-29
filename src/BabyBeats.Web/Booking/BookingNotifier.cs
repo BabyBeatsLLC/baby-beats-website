@@ -1,5 +1,5 @@
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
+using System.Net;
+using System.Net.Mail;
 using System.Net.Mime;
 using System.Text.Encodings.Web;
 using Microsoft.Extensions.Options;
@@ -12,101 +12,93 @@ public interface IBookingNotifier
 }
 
 /// <summary>
-/// Posts booking requests to the SendGrid v3 Mail Send API over plain HTTP so the
-/// site carries no third-party package dependency.
+/// Delivers booking requests by e-mail over SMTP. Configured for Gmail
+/// (smtp.gmail.com, STARTTLS on port 587) with an app password, so the studio
+/// inbox receives every request straight from Google with no third party in the
+/// path. Carries no NuGet dependency &mdash; <see cref="SmtpClient"/> is in the BCL.
 /// </summary>
-public sealed class SendGridBookingNotifier(
-    HttpClient http,
-    IOptions<SendGridOptions> options,
-    ILogger<SendGridBookingNotifier> logger) : IBookingNotifier
+public sealed class SmtpBookingNotifier(
+    IOptions<SmtpOptions> options,
+    ILogger<SmtpBookingNotifier> logger) : IBookingNotifier
 {
-    private readonly SendGridOptions _options = options.Value;
+    private readonly SmtpOptions _options = options.Value;
 
     public async Task<bool> SendAsync(BookingRequest request, CancellationToken cancellationToken)
     {
         if (!_options.IsConfigured)
         {
-            logger.LogError("SendGrid is not configured; booking from {Email} was not delivered.", request.Email);
+            logger.LogError("SMTP is not configured; booking from {Email} was not e-mailed.", request.Email);
             return false;
         }
 
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
-
-        var personalizations = new List<object>
+        using var client = new SmtpClient(_options.Host, _options.Port)
         {
-            new
-            {
-                to = new[] { new { email = _options.ToEmail, name = _options.ToName } },
-                subject = $"New booking request — {request.Name}"
-            }
+            EnableSsl = true,
+            DeliveryMethod = SmtpDeliveryMethod.Network,
+            Credentials = new NetworkCredential(_options.User, _options.Password),
+            Timeout = 20_000
         };
 
-        var payload = new
+        // The request itself. If this does not go, the visitor is told to telephone.
+        try
         {
-            personalizations,
-            from = new { email = _options.FromEmail, name = _options.FromName },
-            reply_to = new { email = request.Email, name = request.Name },
-            content = new object[]
-            {
-                new { type = MediaTypeNames.Text.Plain, value = BuildStudioText(request) },
-                new { type = MediaTypeNames.Text.Html,  value = BuildStudioHtml(request) }
-            }
-        };
-
-        if (!await PostAsync(payload, request.Email, cancellationToken))
+            using var toStudio = BuildStudioMessage(request);
+            await client.SendMailAsync(toStudio, cancellationToken);
+        }
+        catch (Exception ex) when (ex is SmtpException or InvalidOperationException or IOException or FormatException)
         {
+            logger.LogError(ex, "SMTP refused the booking notification for {Email}.", request.Email);
             return false;
         }
 
+        // A courtesy copy to the expectant mother. A failure here must not claim the request was lost.
         if (_options.SendConfirmationToVisitor)
         {
-            var confirmation = new
+            try
             {
-                personalizations = new[]
-                {
-                    new
-                    {
-                        to = new[] { new { email = request.Email, name = request.Name } },
-                        subject = "We have your request — Baby Beats Ultrasound & Boutique"
-                    }
-                },
-                from = new { email = _options.FromEmail, name = "Baby Beats Ultrasound & Boutique" },
-                reply_to = new { email = _options.ToEmail, name = _options.ToName },
-                content = new object[]
-                {
-                    new { type = MediaTypeNames.Text.Plain, value = BuildVisitorText(request) },
-                    new { type = MediaTypeNames.Text.Html,  value = BuildVisitorHtml(request) }
-                }
-            };
-
-            // A failed courtesy copy must not tell her the request itself did not arrive.
-            await PostAsync(confirmation, request.Email, cancellationToken);
+                using var toVisitor = BuildVisitorMessage(request);
+                await client.SendMailAsync(toVisitor, cancellationToken);
+            }
+            catch (Exception ex) when (ex is SmtpException or InvalidOperationException or IOException or FormatException)
+            {
+                logger.LogWarning(ex, "Could not send the confirmation copy to {Email}; the studio copy was delivered.", request.Email);
+            }
         }
 
         return true;
     }
 
-    private async Task<bool> PostAsync(object payload, string visitorEmail, CancellationToken cancellationToken)
+    private MailMessage BuildStudioMessage(BookingRequest r)
     {
-        try
+        var message = new MailMessage
         {
-            using var response = await http.PostAsJsonAsync("v3/mail/send", payload, cancellationToken);
-            if (response.IsSuccessStatusCode)
-            {
-                return true;
-            }
+            From = new MailAddress(_options.FromEmail, _options.FromName),
+            Subject = $"New booking request — {r.Name}",
+            Body = BuildStudioText(r),
+            IsBodyHtml = false
+        };
+        message.To.Add(new MailAddress(_options.ToEmail, _options.ToName));
+        // Replying in the inbox goes straight to the customer.
+        message.ReplyToList.Add(new MailAddress(r.Email, r.Name));
+        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            BuildStudioHtml(r), null, MediaTypeNames.Text.Html));
+        return message;
+    }
 
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
-            logger.LogError(
-                "SendGrid rejected the message for {Email} with {StatusCode}: {Body}",
-                visitorEmail, (int)response.StatusCode, body);
-            return false;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    private MailMessage BuildVisitorMessage(BookingRequest r)
+    {
+        var message = new MailMessage
         {
-            logger.LogError(ex, "Could not reach SendGrid to deliver the request from {Email}.", visitorEmail);
-            return false;
-        }
+            From = new MailAddress(_options.FromEmail, "Baby Beats Ultrasound & Boutique"),
+            Subject = "We have your request — Baby Beats Ultrasound & Boutique",
+            Body = BuildVisitorText(r),
+            IsBodyHtml = false
+        };
+        message.To.Add(new MailAddress(r.Email, r.Name));
+        message.ReplyToList.Add(new MailAddress(_options.ToEmail, _options.ToName));
+        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            BuildVisitorHtml(r), null, MediaTypeNames.Text.Html));
+        return message;
     }
 
     private static string Or(string? value, string fallback) =>

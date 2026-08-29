@@ -1,11 +1,12 @@
 @host = http://localhost:5137
 
-### Is the site up, and does it have a SendGrid key?
+### Is the site up, and is e-mail configured?
 GET {{host}}/api/health
 
 ### A normal booking request.
-# With no API key configured this returns 502 and the "call the studio" message.
-# With a key configured it returns 200 and two emails go out.
+# With no SMTP app password configured this returns 502 and the "call the studio" message,
+# but the request is still written to App_Data/bookings.jsonl.
+# With the password configured it returns 200 and two e-mails go out.
 POST {{host}}/api/booking
 Content-Type: application/json
 

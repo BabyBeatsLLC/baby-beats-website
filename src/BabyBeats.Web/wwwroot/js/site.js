@@ -71,6 +71,21 @@
     }, 1800);
   }
 
+  /* --- the hero bear blows a kiss when you tap it ---------------------- */
+  var heroBear = document.querySelector(".hero__art .bear");
+  if (heroBear) {
+    var kissTimer;
+    heroBear.addEventListener("click", function () {
+      heroBear.classList.remove("is-kissing");
+      void heroBear.offsetWidth; /* restart the animation on repeat taps */
+      heroBear.classList.add("is-kissing");
+      clearTimeout(kissTimer);
+      kissTimer = setTimeout(function () {
+        heroBear.classList.remove("is-kissing");
+      }, 1600);
+    });
+  }
+
   /* --- booking form ----------------------------------------------------- */
   var form = document.getElementById("booking-form");
   if (!form) return;

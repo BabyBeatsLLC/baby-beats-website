@@ -237,6 +237,29 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   100% { opacity: 0; }
 }
 
+/* click the hero bear and it blows a kiss */
+.hero__art .bear { cursor: pointer; }
+.bear .smile, .bear .pucker { transition: opacity .16s ease; }
+.bear .pucker { opacity: 0; }
+.bear.is-kissing .smile { opacity: 0; }
+.bear.is-kissing .pucker { opacity: 1; }
+
+.bear .kiss path {
+  fill: var(--rose-deep); stroke: none; opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+}
+.bear .kiss path:nth-of-type(1) { --dx:  70px; --dy: -86px; --rot:  12deg; }
+.bear .kiss path:nth-of-type(2) { --dx:  96px; --dy: -52px; --rot: -12deg; }
+.bear .kiss path:nth-of-type(3) { --dx:  48px; --dy: -110px; --rot: 20deg; }
+.bear.is-kissing .kiss path { animation: blow-kiss 1.15s ease-out forwards; }
+.bear.is-kissing .kiss path:nth-of-type(2) { animation-delay: .13s; }
+.bear.is-kissing .kiss path:nth-of-type(3) { animation-delay: .26s; }
+@keyframes blow-kiss {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.25) rotate(0); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot)); }
+}
+
 /* ---------- heartbeat rule ---------------------------------------------- */
 
 .pulse-rule { display: block; width: 100%; height: 46px; overflow: visible; }

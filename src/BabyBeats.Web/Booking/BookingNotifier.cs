@@ -51,6 +51,32 @@ public sealed class SmtpBookingNotifier(
             return false;
         }
 
+        // A short text alert via the carrier e-mail-to-SMS gateway. Best effort: a failure here
+        // does not change the outcome the visitor sees — the studio e-mail already went.
+        if (!string.IsNullOrWhiteSpace(_options.SmsToAddress))
+        {
+            try
+            {
+                using var text = new MailMessage
+                {
+                    From = new MailAddress(_options.FromEmail, _options.FromName),
+                    Subject = "Baby Beats booking",
+                    Body = BuildSmsText(request),
+                    IsBodyHtml = false
+                };
+                // One or more gateway addresses, comma-separated (e.g. both @txt.att.net and @mms.att.net).
+                foreach (var address in _options.SmsToAddress.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    text.To.Add(new MailAddress(address));
+                }
+                await client.SendMailAsync(text, cancellationToken);
+            }
+            catch (Exception ex) when (ex is SmtpException or InvalidOperationException or IOException or FormatException)
+            {
+                logger.LogWarning(ex, "Could not send the SMS alert for {Email}; the studio e-mail was delivered.", request.Email);
+            }
+        }
+
         // A courtesy copy to the expectant mother. A failure here must not claim the request was lost.
         if (_options.SendConfirmationToVisitor)
         {
@@ -103,6 +129,17 @@ public sealed class SmtpBookingNotifier(
 
     private static string Or(string? value, string fallback) =>
         string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+
+    // Kept short: carrier gateways truncate, and some split a long message into several texts.
+    private static string BuildSmsText(BookingRequest r) =>
+        string.Join('\n', new[]
+        {
+            "New Baby Beats booking",
+            r.Name.Trim(),
+            Or(r.Phone, "no phone given"),
+            Or(r.Package, "package not chosen"),
+            Or(r.Weeks, "")
+        }.Where(line => !string.IsNullOrWhiteSpace(line)));
 
     private static string BuildStudioText(BookingRequest r) =>
         $"""

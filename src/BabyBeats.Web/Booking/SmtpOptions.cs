@@ -32,6 +32,14 @@ public sealed class SmtpOptions
     /// <summary>When true, the expectant mother also receives a confirmation copy.</summary>
     public bool SendConfirmationToVisitor { get; set; } = true;
 
+    /// <summary>
+    /// Optional carrier e-mail-to-SMS gateway address (e.g. "5551234567@vtext.com" for Verizon,
+    /// "@txt.att.net" for AT&amp;T, "@tmomail.net" for T-Mobile). When set, a short text alert is
+    /// sent on every booking. Best effort only &mdash; carriers throttle and some have retired
+    /// their gateways. Leave blank to disable.
+    /// </summary>
+    public string SmsToAddress { get; set; } = "";
+
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(Host) &&
         !string.IsNullOrWhiteSpace(User) &&

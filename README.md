@@ -92,6 +92,23 @@ Double underscore is the separator for nested keys in environment variables.
 | `Smtp:FromEmail` | From address; for Gmail this must equal `Smtp:User` |
 | `Smtp:ToEmail` | Inbox that receives booking requests |
 | `Smtp:SendConfirmationToVisitor` | Send the courtesy copy to the mother (default `true`) |
+| `Smtp:SmsToAddress` | Optional carrier e-mail-to-SMS gateway (e.g. `5551234567@txt.att.net`) for a short text alert on each booking — blank disables it |
+
+### Text alerts
+
+Set `Smtp:SmsToAddress` to your phone's carrier gateway address and every booking also sends a
+short text:
+
+| Carrier | Gateway address |
+| --- | --- |
+| AT&T | `<10-digit-number>@txt.att.net` |
+| T-Mobile | `<10-digit-number>@tmomail.net` |
+| Verizon | `<10-digit-number>@vtext.com` (Verizon has been retiring this — may not deliver) |
+| Google Fi | `<10-digit-number>@msg.fi.google.com` |
+
+This rides the same SMTP connection, costs nothing, and is best-effort: a gateway failure is
+logged and never affects the booking. For guaranteed delivery, use an SMS provider (Twilio)
+instead — that needs an account, a number, and US A2P 10DLC registration.
 
 Sending "from" a `gmail.com` address is fine for the studio copy but can land the visitor
 confirmation in spam for some recipients. If a domain is available, use a From address at that

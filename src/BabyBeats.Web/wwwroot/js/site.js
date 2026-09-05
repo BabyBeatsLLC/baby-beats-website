@@ -155,7 +155,7 @@
         if (result.status === 200) {
           form.reset();
           showStatus("ok", result.body.message ||
-            "Thank you — your request is on its way. Marta will reply within one business day.");
+            "Thank you — your request is on its way. Marta will be in touch soon.");
           return;
         }
 

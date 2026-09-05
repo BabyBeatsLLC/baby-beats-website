@@ -306,6 +306,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 /* ---------- stat band --------------------------------------------------- */
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+.stats--two { grid-template-columns: repeat(2, 1fr); max-width: 620px; margin-inline: auto; }
 .stat__n { font-family: var(--serif); font-size: clamp(2.1rem, 4vw, 3rem); color: var(--rose-deep); line-height: 1; }
 .stat__l { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
 @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); gap: 34px 20px; } }
@@ -389,7 +390,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 .story { display: grid; grid-template-columns: 300px 1fr; gap: clamp(30px, 5vw, 64px); align-items: start; }
 .story__photo { position: sticky; top: 104px; }
-.story__photo img { width: 100%; display: block; }
+.story__photo img { width: 100%; display: block; border-radius: var(--radius); box-shadow: var(--shadow-md); }
 .story__text > p:first-of-type { margin-top: 6px; }
 @media (max-width: 820px) {
   .story { grid-template-columns: 1fr; }

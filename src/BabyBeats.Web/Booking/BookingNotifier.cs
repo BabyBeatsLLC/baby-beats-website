@@ -193,7 +193,7 @@ public sealed class SmtpBookingNotifier(
          Hi {r.Name.Split(' ')[0]},
 
          Your request reached us and it is already on my desk. I answer every one
-         myself, usually the same day and always within one business day.
+         myself, and I will be in touch soon.
 
          Here is what you sent:
            Package:        {Or(r.Package, "still deciding — that is completely fine")}
@@ -220,7 +220,7 @@ public sealed class SmtpBookingNotifier(
                   <p style="font-size:22px;color:#c2637a;margin:0 0 20px">Hi {first},</p>
                   <p style="margin:0 0 16px">
                     Your request reached us and it is already on my desk. I answer every one myself,
-                    usually the same day and always within one business day.
+                    and I will be in touch soon.
                   </p>
                   <table cellpadding="0" cellspacing="0" style="margin:24px 0;padding:16px 20px;background:#fdf0f2;border-radius:10px;font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:14px">
                     <tr><td style="padding:4px 14px 4px 0;color:#8a8a8e">Package</td><td style="padding:4px 0">{e.Encode(Or(r.Package, "still deciding — that is completely fine"))}</td></tr>

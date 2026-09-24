@@ -62,6 +62,7 @@ h1, h2, h3, h4 {
   line-height: 1.16;
   letter-spacing: -0.01em;
   margin: 0 0 0.5em;
+  overflow-wrap: break-word;
 }
 
 h1 { font-size: clamp(2.5rem, 6vw, 4.1rem); }
@@ -102,6 +103,29 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   color: var(--rose);
   font-weight: 700;
   margin: 0 0 14px;
+}
+
+.hero__coverage {
+  display: inline-flex; align-items: center; max-width: 100%;
+  background: var(--pink-wash); color: var(--rose-deep);
+  padding: 8px 18px; border-radius: 100px;
+  white-space: nowrap;
+  animation: coverage-pulse 2.6s ease-in-out infinite;
+}
+@media (max-width: 520px) {
+  .hero__coverage { font-size: 0.56rem; letter-spacing: 0.03em; padding: 6px 12px; }
+}
+@media (max-width: 400px) {
+  .hero__coverage { font-size: 0.48rem; letter-spacing: 0.01em; padding: 5px 10px; }
+}
+/* the same lub-dub rhythm as the bear's heart, plus a soft ring that pings outward on the beat */
+@keyframes coverage-pulse {
+  0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(226,122,144,.45); }
+  8%   { transform: scale(1.05); box-shadow: 0 0 0 7px rgba(226,122,144,0); }
+  16%  { transform: scale(1); }
+  24%  { transform: scale(1.035); }
+  34%  { transform: scale(1); }
+  100% { transform: scale(1); }
 }
 
 .lede { font-size: clamp(1.05rem, 1.7vw, 1.22rem); color: var(--charcoal); }

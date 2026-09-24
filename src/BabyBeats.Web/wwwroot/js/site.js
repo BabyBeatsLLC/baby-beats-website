@@ -90,10 +90,53 @@
   var form = document.getElementById("booking-form");
   if (!form) return;
 
+  var select = form.elements.package;
+  var bearsInput = document.getElementById("bears");
+
+  /* --- running total, shown above the submit button, always before tax -- */
+  var PACKAGE_PRICES = {
+    "First Look": 60,
+    "Reassurance Peek": 60,
+    "Pink or Blue": 80,
+    "Hello Soon": 90,
+    "Signature Mommy Package": 135
+  };
+  var BEAR_PRICE = 40;
+  var BEAR_INCLUDED_PACKAGE = "Signature Mommy Package"; // bundles one heartbeat bear already
+  var totalBox = document.getElementById("booking-total");
+  var totalAmount = document.getElementById("booking-total-amount");
+  var bearsHint = document.getElementById("bears-hint");
+  function updateTotal() {
+    var includesBear = select.value === BEAR_INCLUDED_PACKAGE;
+    if (bearsHint) {
+      bearsHint.textContent = includesBear
+        ? "(optional, first bear is included, $40 each after)"
+        : "(optional, $40 each)";
+    }
+    if (bearsInput) {
+      bearsInput.min = includesBear ? "1" : "0";
+      var enteredBears = parseInt(bearsInput.value, 10);
+      if (includesBear && (isNaN(enteredBears) || enteredBears < 1)) {
+        bearsInput.value = "1";
+      }
+    }
+    if (!totalBox) return;
+    var packagePrice = PACKAGE_PRICES[select.value] || 0;
+    var bearCount = bearsInput ? (parseInt(bearsInput.value, 10) || 0) : 0;
+    var billableBears = includesBear ? Math.max(0, bearCount - 1) : bearCount;
+    var total = packagePrice + billableBears * BEAR_PRICE;
+    if (total > 0) {
+      totalAmount.textContent = "$" + total;
+      totalBox.hidden = false;
+    } else {
+      totalBox.hidden = true;
+    }
+  }
+  select.addEventListener("change", updateTotal);
+
   /* Package links elsewhere on the site arrive as /contact?package=Hello%20Soon */
   var wanted = new URLSearchParams(window.location.search).get("package");
   if (wanted) {
-    var select = form.elements.package;
     for (var i = 0; i < select.options.length; i++) {
       if (select.options[i].value === wanted) {
         select.selectedIndex = i;
@@ -103,7 +146,6 @@
   }
 
   /* "Add a bear" buttons elsewhere on the site arrive as /contact?bears=1 */
-  var bearsInput = document.getElementById("bears");
   if (bearsInput) {
     var wantedBears = parseInt(new URLSearchParams(window.location.search).get("bears"), 10);
     if (!isNaN(wantedBears) && wantedBears > 0) {
@@ -113,14 +155,19 @@
     var bearsMinus = document.getElementById("bears-minus");
     var bearsPlus = document.getElementById("bears-plus");
     var stepBears = function (delta) {
+      var floor = parseInt(bearsInput.min, 10) || 0;
       var current = parseInt(bearsInput.value, 10);
-      if (isNaN(current)) current = 0;
-      var next = Math.max(0, Math.min(20, current + delta));
+      if (isNaN(current)) current = floor;
+      var next = Math.max(floor, Math.min(20, current + delta));
       bearsInput.value = String(next);
+      updateTotal();
     };
     if (bearsMinus) bearsMinus.addEventListener("click", function () { stepBears(-1); });
     if (bearsPlus) bearsPlus.addEventListener("click", function () { stepBears(1); });
+    bearsInput.addEventListener("input", updateTotal);
   }
+
+  updateTotal();
 
   var status = document.getElementById("form-status");
   var submit = form.querySelector("[type=submit]");

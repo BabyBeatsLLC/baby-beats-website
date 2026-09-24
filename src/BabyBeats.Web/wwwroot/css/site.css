@@ -540,6 +540,14 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 .qty-btn:hover { background: var(--pink); color: #fff; border-color: var(--pink); }
 
+.booking-total {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  background: var(--pink-wash); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;
+}
+.booking-total span { font-size: .88rem; font-weight: 600; color: var(--rose-deep); }
+.booking-total strong { font-size: 1.3rem; color: var(--rose-deep); }
+.booking-total small { font-size: .78rem; color: var(--muted); }
+
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
 @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
 

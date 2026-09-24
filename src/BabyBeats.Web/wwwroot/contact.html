@@ -104,7 +104,7 @@
           </div>
 
           <div class="field">
-            <label for="bears">Heartbeat bears to add <span class="opt">(optional, $40 each)</span></label>
+            <label for="bears">Heartbeat bears to add <span class="opt" id="bears-hint">(optional, $40 each)</span></label>
             <div class="qty-stepper">
               <button class="qty-btn" type="button" id="bears-minus" aria-label="Remove a bear">&minus;</button>
               <input type="number" id="bears" name="bears" min="0" max="20" step="1" value="0" inputmode="numeric">
@@ -129,6 +129,12 @@
           <div class="honey" aria-hidden="true">
             <label for="website">Leave this field empty</label>
             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="booking-total" id="booking-total" hidden>
+            <span>Estimated total</span>
+            <strong id="booking-total-amount">$0</strong>
+            <small>before tax</small>
           </div>
 
           <button class="btn btn--primary" type="submit" style="width:100%;justify-content:center">

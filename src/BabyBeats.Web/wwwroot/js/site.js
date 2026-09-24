@@ -86,6 +86,24 @@
     });
   }
 
+  /* --- intro video plays when scrolled into view, pauses when it leaves - */
+  var introVideo = document.querySelector(".video-feature__player");
+  if (introVideo && !reduceMotion && "IntersectionObserver" in window) {
+    var introVideoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var playPromise = introVideo.play();
+          /* Browsers may still block unmuted autoplay until the visitor has interacted with
+             the page. When that happens the visitor can always press play by hand. */
+          if (playPromise && playPromise.catch) playPromise.catch(function () {});
+        } else {
+          introVideo.pause();
+        }
+      });
+    }, { threshold: 0.5 });
+    introVideoObserver.observe(introVideo);
+  }
+
   /* --- booking form ----------------------------------------------------- */
   var form = document.getElementById("booking-form");
   if (!form) return;

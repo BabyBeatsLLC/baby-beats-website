@@ -130,6 +130,9 @@ public sealed class SmtpBookingNotifier(
     private static string Or(string? value, string fallback) =>
         string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
 
+    private static bool HasBears(BookingRequest r) =>
+        !string.IsNullOrWhiteSpace(r.Bears) && r.Bears.Trim() != "0";
+
     // Kept short: carrier gateways truncate, and some split a long message into several texts.
     private static string BuildSmsText(BookingRequest r) =>
         string.Join('\n', new[]
@@ -138,6 +141,7 @@ public sealed class SmtpBookingNotifier(
             r.Name.Trim(),
             Or(r.Phone, "no phone given"),
             Or(r.Package, "package not chosen"),
+            !string.IsNullOrWhiteSpace(r.Bears) && r.Bears != "0" ? $"{r.Bears} heartbeat bear(s)" : "",
             Or(r.Weeks, "")
         }.Where(line => !string.IsNullOrWhiteSpace(line)));
 
@@ -149,6 +153,7 @@ public sealed class SmtpBookingNotifier(
          Email:           {r.Email}
          Phone:           {Or(r.Phone, "not given")}
          Package:         {Or(r.Package, "not selected")}
+         Heartbeat bears: {Or(r.Bears, "0")}
          How far along:   {Or(r.Weeks, "not given")}
          Preferred time:  {Or(r.PreferredDay, "no preference")}
 
@@ -171,6 +176,7 @@ public sealed class SmtpBookingNotifier(
                     {Row("Email", $"<a href=\"mailto:{e.Encode(r.Email)}\" style=\"color:#c2637a\">{e.Encode(r.Email)}</a>")}
                     {Row("Phone", e.Encode(Or(r.Phone, "not given")))}
                     {Row("Package", e.Encode(Or(r.Package, "not selected")))}
+                    {Row("Heartbeat bears", e.Encode(Or(r.Bears, "0")))}
                     {Row("How far along", e.Encode(Or(r.Weeks, "not given")))}
                     {Row("Preferred time", e.Encode(Or(r.PreferredDay, "no preference")))}
                   </table>
@@ -196,7 +202,7 @@ public sealed class SmtpBookingNotifier(
          myself, and I will be in touch soon.
 
          Here is what you sent:
-           Package:        {Or(r.Package, "still deciding — that is completely fine")}
+           Package:        {Or(r.Package, "still deciding — that is completely fine")}{(HasBears(r) ? $"\n  Heartbeat bears: {r.Bears!.Trim()}" : "")}
            How far along:  {Or(r.Weeks, "not given")}
            Preferred time: {Or(r.PreferredDay, "no preference")}
 
@@ -224,6 +230,7 @@ public sealed class SmtpBookingNotifier(
                   </p>
                   <table cellpadding="0" cellspacing="0" style="margin:24px 0;padding:16px 20px;background:#fdf0f2;border-radius:10px;font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:14px">
                     <tr><td style="padding:4px 14px 4px 0;color:#8a8a8e">Package</td><td style="padding:4px 0">{e.Encode(Or(r.Package, "still deciding — that is completely fine"))}</td></tr>
+                    {(HasBears(r) ? $"""<tr><td style="padding:4px 14px 4px 0;color:#8a8a8e">Heartbeat bears</td><td style="padding:4px 0">{e.Encode(r.Bears!.Trim())}</td></tr>""" : "")}
                     <tr><td style="padding:4px 14px 4px 0;color:#8a8a8e">How far along</td><td style="padding:4px 0">{e.Encode(Or(r.Weeks, "not given"))}</td></tr>
                     <tr><td style="padding:4px 14px 4px 0;color:#8a8a8e">Preferred time</td><td style="padding:4px 0">{e.Encode(Or(r.PreferredDay, "no preference"))}</td></tr>
                   </table>

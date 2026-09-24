@@ -104,6 +104,16 @@
           </div>
 
           <div class="field">
+            <label for="bears">Heartbeat bears to add <span class="opt">(optional, $40 each)</span></label>
+            <div class="qty-stepper">
+              <button class="qty-btn" type="button" id="bears-minus" aria-label="Remove a bear">&minus;</button>
+              <input type="number" id="bears" name="bears" min="0" max="20" step="1" value="0" inputmode="numeric">
+              <button class="qty-btn" type="button" id="bears-plus" aria-label="Add a bear">+</button>
+            </div>
+            <span class="err" data-err-for="bears"></span>
+          </div>
+
+          <div class="field">
             <label for="preferredDay">When suits you best? <span class="opt">(optional)</span></label>
             <input type="text" id="preferredDay" name="preferredDay" placeholder="Thursday evenings, or any Saturday morning" maxlength="60">
             <span class="err" data-err-for="preferredDay"></span>

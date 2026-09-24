@@ -102,6 +102,26 @@
     }
   }
 
+  /* "Add a bear" buttons elsewhere on the site arrive as /contact?bears=1 */
+  var bearsInput = document.getElementById("bears");
+  if (bearsInput) {
+    var wantedBears = parseInt(new URLSearchParams(window.location.search).get("bears"), 10);
+    if (!isNaN(wantedBears) && wantedBears > 0) {
+      bearsInput.value = String(Math.min(wantedBears, 20));
+    }
+
+    var bearsMinus = document.getElementById("bears-minus");
+    var bearsPlus = document.getElementById("bears-plus");
+    var stepBears = function (delta) {
+      var current = parseInt(bearsInput.value, 10);
+      if (isNaN(current)) current = 0;
+      var next = Math.max(0, Math.min(20, current + delta));
+      bearsInput.value = String(next);
+    };
+    if (bearsMinus) bearsMinus.addEventListener("click", function () { stepBears(-1); });
+    if (bearsPlus) bearsPlus.addEventListener("click", function () { stepBears(1); });
+  }
+
   var status = document.getElementById("form-status");
   var submit = form.querySelector("[type=submit]");
   var submitLabel = submit ? submit.textContent : "";

@@ -26,6 +26,10 @@ public sealed class BookingRequest
     [StringLength(60)]
     public string? PreferredDay { get; set; }
 
+    /// <summary>How many heartbeat-bear add-ons she would like, as free text from a number input.</summary>
+    [StringLength(4)]
+    public string? Bears { get; set; }
+
     [StringLength(2000)]
     public string? Message { get; set; }
 

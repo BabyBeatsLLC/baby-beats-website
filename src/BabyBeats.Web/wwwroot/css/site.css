@@ -448,12 +448,15 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 .addons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
 .addon {
-  display: flex; justify-content: space-between; gap: 20px; align-items: baseline;
+  display: flex; justify-content: space-between; gap: 20px; align-items: center;
   padding: 15px 0; border-bottom: 1px dashed var(--hairline);
 }
 .addon b { font-weight: 600; color: var(--charcoal); }
 .addon span { color: var(--rose-deep); font-weight: 600; white-space: nowrap; }
 .addon small { display: block; font-weight: 400; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.addon__side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.addon__add { font-size: .82rem; font-weight: 600; color: var(--rose-deep); text-decoration: none; white-space: nowrap; }
+.addon__add:hover { text-decoration: underline; }
 @media (max-width: 720px) { .addons { grid-template-columns: 1fr; } }
 
 /* ---------- guarantees -------------------------------------------------- */
@@ -526,6 +529,16 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #D2544F; }
 .field .err { display: none; color: #C0433E; font-size: .82rem; margin-top: 6px; }
 .field .err.is-shown { display: block; }
+
+.qty-stepper { display: flex; align-items: center; gap: 10px; }
+.qty-stepper input { width: 76px; flex: none; text-align: center; }
+.qty-btn {
+  width: 42px; height: 42px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 600; line-height: 1; color: var(--rose-deep);
+  background: var(--pink-wash); border: 1.5px solid var(--hairline); border-radius: 50%;
+  cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.qty-btn:hover { background: var(--pink); color: #fff; border-color: var(--pink); }
 
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
 @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }

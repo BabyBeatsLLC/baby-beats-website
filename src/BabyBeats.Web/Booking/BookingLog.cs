@@ -27,6 +27,7 @@ public sealed class BookingLog(IHostEnvironment environment, ILogger<BookingLog>
                 request.Package,
                 request.Weeks,
                 request.PreferredDay,
+                request.Bears,
                 request.Message
             });
 

@@ -13,7 +13,7 @@ public sealed class BookingRequest
     [Required, EmailAddress, StringLength(160)]
     public string Email { get; set; } = "";
 
-    [Phone, StringLength(40)]
+    [Required, Phone, StringLength(40)]
     public string? Phone { get; set; }
 
     [StringLength(80)]

@@ -256,6 +256,20 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   100% { stroke-dashoffset: -140; }
 }
 
+/* the hero bear's ekg trace is a longer, re-fitted path (~186 units, not the
+   140 the shared .bear .ekg rule above was tuned for) — without its own
+   dasharray/keyframes the dash pattern falls out of sync with the real path
+   length and the sweep looks like it restarts mid-stroke. */
+.hero__art .ekg {
+  stroke-dasharray: 187;
+  animation: sweep-hero 1.55s linear infinite;
+}
+@keyframes sweep-hero {
+  0%   { stroke-dashoffset: 187; }
+  55%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -187; }
+}
+
 .bear .wave { opacity: 0; animation: ping 1.55s ease-out infinite; }
 .bear .wave:nth-of-type(1) { animation-delay: 0s; }
 .bear .wave:nth-of-type(2) { animation-delay: .16s; }

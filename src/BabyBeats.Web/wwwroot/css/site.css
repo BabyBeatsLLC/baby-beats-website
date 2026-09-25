@@ -106,17 +106,11 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 
 .hero__coverage {
-  display: inline-flex; align-items: center; max-width: 100%;
+  display: block; width: fit-content; max-width: 100%; margin: 0 auto 14px;
+  text-align: center; line-height: 1.6;
   background: var(--pink-wash); color: var(--rose-deep);
-  padding: 8px 18px; border-radius: 100px;
-  white-space: nowrap;
+  padding: 8px 18px; border-radius: 18px;
   animation: coverage-pulse 2.6s ease-in-out infinite;
-}
-@media (max-width: 520px) {
-  .hero__coverage { font-size: 0.56rem; letter-spacing: 0.03em; padding: 6px 12px; }
-}
-@media (max-width: 400px) {
-  .hero__coverage { font-size: 0.48rem; letter-spacing: 0.01em; padding: 5px 10px; }
 }
 /* the same lub-dub rhythm as the bear's heart, plus a soft ring that pings outward on the beat */
 @keyframes coverage-pulse {
@@ -137,9 +131,10 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 /* ---------- buttons ----------------------------------------------------- */
 
 .btn {
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   font-family: var(--sans); font-size: 0.95rem; font-weight: 600;
   letter-spacing: 0.02em;
+  text-align: center;
   padding: 15px 30px;
   border-radius: 100px;
   border: 1.5px solid transparent;
@@ -316,9 +311,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .hero__art { position: relative; padding-bottom: 58px; }
 .hero__art .bear { width: min(100%, 460px); margin-inline: auto; }
 
-/* Sits clear of the bear's feet rather than covering a leg. */
 .hero__badge {
-  position: absolute; right: 4%; bottom: 0;
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
   background: #fff; border-radius: 18px; padding: 14px 20px;
   box-shadow: var(--shadow-md); text-align: center;
 }
@@ -336,7 +330,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   .hero__art { padding-bottom: 0; }
   .hero__art .bear { width: min(78%, 330px); }
   /* Too little room to float it clear of the bear, so let it sit underneath. */
-  .hero__badge { position: static; margin: 18px auto 0; width: max-content; }
+  .hero__badge { position: static; margin: 18px auto 0; width: max-content; transform: none; }
 }
 
 /* ---------- stat band --------------------------------------------------- */

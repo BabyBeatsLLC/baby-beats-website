@@ -171,9 +171,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand__mark { width: 46px; height: 46px; flex: none; }
-.brand__name  { display: block; font-family: var(--serif); font-size: 1.42rem; color: var(--charcoal); font-weight: 600; line-height: 1; font-style: italic; }
-.brand__tag   { display: block; font-size: 0.56rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-top: 5px; }
+.brand__logo { height: 50px; width: auto; display: block; }
 
 .nav { display: flex; align-items: center; gap: 6px; }
 .nav a {
@@ -229,11 +227,12 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.bear .eye  { fill: var(--pink); stroke: none; }
+.bear .eye  { fill: none; stroke: var(--pink); stroke-width: 4; }
+.bear .head-shape { fill: var(--pink); stroke: none; }
+.bear .body-shape { fill: var(--pink); stroke: none; }
+.bear .heart-shape { fill: var(--pink); stroke: none; }
+.bear .smile { fill: var(--pink); stroke: none; }
 .bear .heart { transform-box: fill-box; transform-origin: center; }
-.brand__mark .line { stroke-width: 5; }
-
-/* a real lub-dub: strong beat, quick second beat, then rest */
 @keyframes lubdub {
   0%   { transform: scale(1); }
   8%   { transform: scale(1.13); }
@@ -274,7 +273,6 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .bear .pucker { opacity: 0; }
 .bear.is-kissing .smile { opacity: 0; }
 .bear.is-kissing .pucker { opacity: 1; }
-
 .bear .kiss path {
   fill: var(--rose-deep); stroke: none; opacity: 0;
   transform-box: fill-box; transform-origin: center;
@@ -654,9 +652,10 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .site-footer a:hover { color: var(--pink-soft); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.site-footer .brand__name { color: #fff; }
-.site-footer .brand__tag { color: #A3A2A6; }
-.site-footer .bear .line { stroke: var(--pink-soft); }
+.site-footer .brand {
+  background: var(--cream); padding: 14px 20px; border-radius: var(--radius-sm);
+  display: inline-flex;
+}
 .footer-bottom {
   margin-top: 46px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.13);
   display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between;

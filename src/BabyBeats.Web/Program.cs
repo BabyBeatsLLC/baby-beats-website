@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using BabyBeats.Web.Booking;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
@@ -34,6 +35,9 @@ builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLi
 
 var app = builder.Build();
 
+// One public address: send the bare domain to www so search engines and analytics see one site.
+app.UseRewriter(new RewriteOptions().AddRedirectToWwwPermanent("babybeatsllc.com"));
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
@@ -47,14 +51,16 @@ app.Use(async (context, next) =>
     headers["X-Frame-Options"] = "SAMEORIGIN";
     // `dotnet watch` live reload talks to its refresh server over a WebSocket on a random
     // port, which default-src would otherwise block. Production keeps the strict policy.
+    // Google Analytics loads from googletagmanager.com and reports to google-analytics.com.
+    const string googleAnalytics = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
     var connectSrc = app.Environment.IsDevelopment()
-        ? "connect-src 'self' ws: wss:; "
-        : "";
+        ? $"connect-src 'self' ws: wss: {googleAnalytics}; "
+        : $"connect-src 'self' {googleAnalytics}; ";
 
     headers["Content-Security-Policy"] =
-        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; " +
+        $"default-src 'self'; img-src 'self' data: {googleAnalytics}; style-src 'self' 'unsafe-inline'; " +
         connectSrc +
-        "script-src 'self'; frame-src https://www.google.com; form-action 'self'; base-uri 'self'";
+        "script-src 'self' https://*.googletagmanager.com; frame-src https://www.google.com; form-action 'self'; base-uri 'self'";
     await next();
 });
 

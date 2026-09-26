@@ -182,8 +182,10 @@ and leaves the compression, MIME and request-limit settings intact.
 - **Spam.** A hidden `website` honeypot field silently accepts and discards bot submissions,
   returning the normal success response so the bot does not retry.
 - **CSP.** A restrictive Content-Security-Policy is set in middleware. It permits framing from
-  `https://www.google.com` for the map embed on the contact page. Adding any third-party
-  script or font would require amending it.
+  `https://www.google.com` for the map embed on the contact page, and Google Analytics
+  (`G-TDZ6VSWP28`) scripts, beacons and pixels from `googletagmanager.com` /
+  `google-analytics.com`. The GA bootstrap lives in `wwwroot/js/analytics.js` because inline
+  scripts are blocked. Adding any other third-party script or font would require amending it.
 
 ## Editing content
 

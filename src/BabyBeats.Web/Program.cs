@@ -1,37 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.Threading.RateLimiting;
-using BabyBeats.Web.Booking;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
-builder.Services.AddScoped<IBookingNotifier, SmtpBookingNotifier>();
-
-// Writes every submission to disk before mail is attempted, so a delivery failure never loses one.
-builder.Services.AddSingleton<BookingLog>();
-
-// The booking form is the only writable surface on the site, so it gets its own budget.
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("booking", context => RateLimitPartition.GetFixedWindowLimiter(
-        partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        factory: _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 5,
-            Window = TimeSpan.FromMinutes(10),
-            QueueLimit = 0
-        }));
-});
-
-builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 32 * 1024);
 
 var app = builder.Build();
 
@@ -53,14 +25,17 @@ app.Use(async (context, next) =>
     // port, which default-src would otherwise block. Production keeps the strict policy.
     // Google Analytics loads from googletagmanager.com and reports to google-analytics.com.
     const string googleAnalytics = "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
+    // The Square Appointments booking widget on /contact loads its own script and renders
+    // the booking flow in an iframe, both served from Square's own domains.
+    const string square = "https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com";
     var connectSrc = app.Environment.IsDevelopment()
-        ? $"connect-src 'self' ws: wss: {googleAnalytics}; "
-        : $"connect-src 'self' {googleAnalytics}; ";
+        ? $"connect-src 'self' ws: wss: {googleAnalytics} {square}; "
+        : $"connect-src 'self' {googleAnalytics} {square}; ";
 
     headers["Content-Security-Policy"] =
-        $"default-src 'self'; img-src 'self' data: {googleAnalytics}; style-src 'self' 'unsafe-inline'; " +
+        $"default-src 'self'; img-src 'self' data: {googleAnalytics} {square}; style-src 'self' 'unsafe-inline' {square}; " +
         connectSrc +
-        "script-src 'self' https://*.googletagmanager.com; frame-src https://www.google.com; form-action 'self'; base-uri 'self'";
+        $"script-src 'self' https://*.googletagmanager.com {square}; frame-src https://www.google.com {square}; form-action 'self'; base-uri 'self'";
     await next();
 });
 
@@ -108,50 +83,10 @@ app.UseStaticFiles(new StaticFileOptions
 // StaticFileMiddleware stands down whenever one is already selected. Auto-inserted routing would
 // therefore let the catch-all fallback swallow every page request.
 app.UseRouting();
-app.UseRateLimiter();
 
-app.MapPost("/api/booking", async (
-    BookingRequest request,
-    IBookingNotifier notifier,
-    BookingLog log,
-    ILogger<Program> logger,
-    CancellationToken cancellationToken) =>
-{
-    // Bots fill hidden inputs. Thank them politely and drop the message.
-    if (!string.IsNullOrWhiteSpace(request.Website))
-    {
-        logger.LogInformation("Discarded a honeypot submission.");
-        return Results.Ok(new BookingResponse(true, "Thank you — your request is on its way."));
-    }
-
-    var validationResults = new List<ValidationResult>();
-    if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, validateAllProperties: true))
-    {
-        var errors = validationResults
-            .SelectMany(r => r.MemberNames.DefaultIfEmpty(""), (r, member) => (member, r.ErrorMessage ?? "Invalid value."))
-            .GroupBy(x => x.member, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => g.Select(x => x.Item2).ToArray(), StringComparer.OrdinalIgnoreCase);
-
-        return Results.ValidationProblem(errors);
-    }
-
-    // Persist first: even if e-mail delivery fails, the request survives on disk.
-    await log.SaveAsync(request, cancellationToken);
-
-    var delivered = await notifier.SendAsync(request, cancellationToken);
-
-    return delivered
-        ? Results.Ok(new BookingResponse(true, "Thank you — your request is on its way."))
-        : Results.Json(
-            new BookingResponse(false, "We could not send that just now. Please call the studio at (575) 494-5594 and we will take care of you."),
-            statusCode: StatusCodes.Status502BadGateway);
-})
-.RequireRateLimiting("booking");
-
-app.MapGet("/api/health", (IOptions<SmtpOptions> smtp) => Results.Ok(new
+app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "ok",
-    emailConfigured = smtp.Value.IsConfigured,
     utc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
 }));
 
@@ -164,5 +99,3 @@ app.MapFallback(async context =>
 });
 
 app.Run();
-
-internal sealed record BookingResponse(bool Ok, string Message);

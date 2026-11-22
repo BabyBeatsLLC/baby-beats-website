@@ -44,8 +44,8 @@
     <p class="eyebrow">Book a session</p>
     <h1>Let&rsquo;s find you a time</h1>
     <p class="lede">
-      Tell me roughly how far along you are and when you are free. A guess is perfectly fine
-      &mdash; we will work the rest out together. I read every message myself.
+      Pick a package and a time that works for you &mdash; booking below is instant. If you would
+      rather talk it through first, call or text and I will help you choose.
     </p>
   </div>
 </section>
@@ -54,98 +54,20 @@
   <div class="wrap">
     <div class="split" style="align-items:start">
 
-      <!-- ---------- form ---------- -->
+      <!-- ---------- booking widget ---------- -->
       <div class="form-card reveal">
-        <h2 style="font-size:clamp(1.5rem,2.6vw,1.9rem)">Request an appointment</h2>
-        <p class="muted" style="font-size:.95rem">Nothing is booked until we have spoken. There is no
-          payment on this page.</p>
+        <h2 style="font-size:clamp(1.5rem,2.6vw,1.9rem)">Book your appointment</h2>
+        <p class="muted" style="font-size:.95rem">Choose a package and a time below &mdash; booking is
+          instant and secure, handled through Square.</p>
 
-        <div class="form-status" id="form-status"></div>
+        <!-- Start Square Appointments Embed Code -->
+        <script src='https://square.site/appointments/buyer/widget/mcremcrftplmy9/L5MVRSTD7XAM9.js'></script>
+        <!-- End Square Appointments Embed Code -->
 
-        <form id="booking-form" novalidate>
-          <div class="field-row">
-            <div class="field">
-              <label for="name">Your name</label>
-              <input type="text" id="name" name="name" autocomplete="name" required maxlength="80">
-              <span class="err" data-err-for="name"></span>
-            </div>
-            <div class="field">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" autocomplete="email" required maxlength="160">
-              <span class="err" data-err-for="email"></span>
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="phone">Phone</label>
-              <input type="tel" id="phone" name="phone" autocomplete="tel" required maxlength="40">
-              <span class="err" data-err-for="phone"></span>
-            </div>
-            <div class="field">
-              <label for="weeks">How far along are you? <span class="opt">(a guess is fine)</span></label>
-              <input type="text" id="weeks" name="weeks" placeholder="about 22 weeks" maxlength="60">
-              <span class="err" data-err-for="weeks"></span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="package">Which session are you thinking of?</label>
-            <select id="package" name="package">
-              <option value="">I am not sure yet &mdash; please help me choose</option>
-              <option value="First Look">First Look &middot; 7&ndash;11 weeks &middot; $60</option>
-              <option value="Reassurance Peek">Reassurance Peek &middot; 12&ndash;15 weeks &middot; $60</option>
-              <option value="Pink or Blue">Pink or Blue? &middot; 16&ndash;27 weeks &middot; $80</option>
-              <option value="Hello Soon">Hello, Soon! &middot; 28+ weeks &middot; $90</option>
-              <option value="Signature Mommy Package">Baby Beats Signature Mommy Package &middot; 28+ weeks &middot; $135</option>
-              <option value="Boutique / gift certificate">Boutique visit or gift certificate</option>
-            </select>
-            <span class="err" data-err-for="package"></span>
-          </div>
-
-          <div class="field">
-            <label for="bears">Heartbeat bears to add <span class="opt" id="bears-hint">(optional, $40 each)</span></label>
-            <div class="qty-stepper">
-              <button class="qty-btn" type="button" id="bears-minus" aria-label="Remove a bear">&minus;</button>
-              <input type="number" id="bears" name="bears" min="0" max="20" step="1" value="0" inputmode="numeric">
-              <button class="qty-btn" type="button" id="bears-plus" aria-label="Add a bear">+</button>
-            </div>
-            <span class="err" data-err-for="bears"></span>
-          </div>
-
-          <div class="field">
-            <label for="preferredDay">When suits you best? <span class="opt">(optional)</span></label>
-            <input type="text" id="preferredDay" name="preferredDay" placeholder="Thursday evenings, or any Saturday morning" maxlength="60">
-            <span class="err" data-err-for="preferredDay"></span>
-          </div>
-
-          <div class="field">
-            <label for="message">Anything you would like me to know? <span class="opt">(optional)</span></label>
-            <textarea id="message" name="message" maxlength="2000" placeholder="Whether you are nervous, who is coming with you, whether this is your first &mdash; anything at all. Nothing is too small."></textarea>
-            <span class="err" data-err-for="message"></span>
-          </div>
-
-          <!-- Not for people. If this is filled in, we know it was a machine. -->
-          <div class="honey" aria-hidden="true">
-            <label for="website">Leave this field empty</label>
-            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div class="booking-total" id="booking-total" hidden>
-            <span>Estimated total</span>
-            <strong id="booking-total-amount">$0</strong>
-            <small>before tax</small>
-          </div>
-
-          <button class="btn btn--primary" type="submit" style="width:100%;justify-content:center">
-            Send my request
-          </button>
-
-          <p class="form-note">
-            Your details come straight to Marta and to nobody else. We never sell, share or add you
-            to anything you did not ask for.
-          </p>
-        </form>
+        <p class="form-note">
+          Don&rsquo;t see a time that works for you? Call or text
+          <a href="tel:+15754945594">(575) 494-5594</a> and we will find a way to fit you in.
+        </p>
       </div>
 
       <!-- ---------- details ---------- -->

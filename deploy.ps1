@@ -150,7 +150,7 @@ if ($code -eq 0) {
     } else {
         Write-Step 'Deployed'
         Write-Ok "https://$SiteName/"
-        Write-Warn "Check https://$SiteName/api/health - sendGridConfigured must be true."
+        Write-Warn "Check https://$SiteName/api/health - status must be 'ok'."
     }
     exit 0
 }

@@ -104,4 +104,16 @@
     introVideoObserver.observe(introVideo);
   }
 
+  /* --- booking page: show which package they picked, since Square's --------
+     widget cannot be pre-filled by URL ------------------------------------ */
+  var packageHint = document.getElementById("package-hint");
+  if (packageHint) {
+    var wantedPackage = new URLSearchParams(window.location.search).get("package");
+    if (wantedPackage) {
+      packageHint.textContent = "You picked “" + wantedPackage + "” — " +
+        "just select that same package once you reach the calendar below.";
+      packageHint.hidden = false;
+    }
+  }
+
 })();

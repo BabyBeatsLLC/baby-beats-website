@@ -97,6 +97,23 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 [id] { scroll-margin-top: 100px; }
 
+.verse-banner {
+  background: linear-gradient(180deg, var(--pink-wash), var(--cream));
+  border-bottom: 1px solid var(--hairline);
+  text-align: center;
+  padding-block: 14px;
+}
+.verse-banner__text {
+  font-family: var(--serif); font-style: italic; color: var(--ink);
+  font-size: clamp(.88rem, 1.6vw, 1.02rem); line-height: 1.55;
+  max-width: 62ch; margin: 0 auto;
+}
+.verse-banner__ref {
+  font-family: var(--sans); font-size: .7rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--rose-deep);
+  margin: 7px 0 0;
+}
+
 .boutique-teaser { background: var(--rose-deep); }
 .boutique-teaser__link {
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -694,6 +711,9 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   margin-top: 46px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.13);
   display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between;
   font-size: .82rem; color: #A3A2A6;
+}
+.footer-scripture {
+  margin-top: 14px; font-size: .72rem; color: #8C8B90;
 }
 @media (max-width: 860px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } }

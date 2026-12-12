@@ -3,7 +3,8 @@
     Publishes Baby Beats and deploys it to IIS on the production VM over Web Deploy.
 
 .DESCRIPTION
-    Called by deploy.bat. Prompts for the deployment password (never stored, never echoed),
+    Called by deploy.bat. Prompts for the user name (Enter keeps the default) and the
+    deployment password (never stored, never echoed),
     runs `dotnet publish`, then syncs the output to the remote site over HTTPS on port 8172.
 
     Use -WhatIf first. It asks the server exactly what would change and prints the list
@@ -16,9 +17,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string] $Server        = 'datahoney-vm-prod-1.eastus.cloudapp.azure.com',
+    [string] $Server        = 'datahoney-vm-web-prod-1.northcentralus.cloudapp.azure.com',
     [string] $SiteName      = 'www.babybeatsllc.com',
-    [string] $UserName      = 'babybeatsllc.admin',
+    [string] $UserName      = 'deploy.babybeats',
     [int]    $Port          = 8172,
     [string] $Configuration = 'Release',
 
@@ -69,7 +70,15 @@ if (-not (Test-Path $project)) {
 
 Write-Step "Signing in to $Server"
 Write-Host "    Site:  $SiteName"
-Write-Host "    User:  $UserName"
+
+# Offer the default user name and let Enter accept it. Skipped when -UserName is given,
+# or when -Password is given (a non-interactive run such as CI must never wait on a prompt).
+if (-not $PSBoundParameters.ContainsKey('UserName') -and -not $Password) {
+    $entered = Read-Host -Prompt "    User [$UserName]"
+    if ($entered.Trim()) { $UserName = $entered.Trim() }
+} else {
+    Write-Host "    User:  $UserName"
+}
 
 $secure = if ($Password) { $Password } else { Read-Host -Prompt '    Password' -AsSecureString }
 if ($secure.Length -eq 0) { throw 'No password entered. Nothing was deployed.' }

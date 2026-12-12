@@ -131,8 +131,9 @@ the password, which is never stored, echoed, or written to disk.
 .\deploy.bat            # deploy for real
 ```
 
-Defaults are `datahoney-vm-prod-1.eastus.cloudapp.azure.com`, site `www.babybeatsllc.com`,
-user `babybeatsllc.admin`; override with `-Server`, `-SiteName`, `-UserName`. The batch file is a
+Defaults are `datahoney-vm-web-prod-1.northcentralus.cloudapp.azure.com`, site `www.babybeatsllc.com`,
+user `deploy.babybeats` (the script asks for the user name with this as the default; press Enter to
+keep it); override with `-Server`, `-SiteName`, `-UserName`. The batch file is a
 thin wrapper around `deploy.ps1` — call the script directly from CI (passing `-Password` as a
 SecureString), or set `BABYBEATS_NOPAUSE=1` so the double-click convenience `pause` cannot hang
 an automated run.

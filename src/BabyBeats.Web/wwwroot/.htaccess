@@ -1,0 +1,49 @@
+# Baby Beats Ultrasound & Boutique — static hosting config (Apache/cPanel).
+# Mirrors what the old ASP.NET Core app (Program.cs) used to do server-side:
+# www redirect, HTTPS, clean URLs, security headers, a custom 404, and caching.
+
+RewriteEngine On
+
+# One public address: send the bare domain to www.
+RewriteCond %{HTTP_HOST} ^babybeatsllc\.com$ [NC]
+RewriteRule ^(.*)$ https://www.babybeatsllc.com/$1 [R=301,L]
+
+# Always HTTPS.
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Serve /services for a request to /services (no .html in the address bar),
+# without duplicating every page into its own folder.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+# Custom 404 page instead of GoDaddy's default.
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+  # Google Analytics loads from googletagmanager.com and reports to google-analytics.com.
+  # The Square Appointments booking widget on /contact loads its own script and an iframe,
+  # both served from Square's own domains.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com; style-src 'self' 'unsafe-inline' https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com; script-src 'self' https://*.googletagmanager.com https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com; frame-src https://www.google.com https://square.site https://*.square.site https://*.squareup.com https://*.squarecdn.com; form-action 'self'; base-uri 'self'"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 5 minutes"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType video/mp4 "access plus 7 days"
+</IfModule>
+
+DirectoryIndex index.html

@@ -35,7 +35,7 @@ app.Use(async (context, next) =>
     headers["Content-Security-Policy"] =
         $"default-src 'self'; img-src 'self' data: {googleAnalytics} {square}; style-src 'self' 'unsafe-inline' {square}; " +
         connectSrc +
-        $"script-src 'self' https://*.googletagmanager.com {square}; frame-src https://www.google.com {square}; form-action 'self'; base-uri 'self'";
+        $"script-src 'self' https://*.googletagmanager.com {square}; frame-src https://www.google.com https://*.googletagmanager.com {square}; form-action 'self'; base-uri 'self'";
     await next();
 });
 

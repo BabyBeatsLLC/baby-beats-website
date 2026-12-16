@@ -1,0 +1,20 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Baby Beats Ultrasound & Boutique",
+  "image": "https://www.babybeatsllc.com/img/logo.jpg",
+  "url": "https://www.babybeatsllc.com/",
+  "telephone": "+1-575-494-5594",
+  "email": "babybeatsllc@gmail.com",
+  "description": "Elective 3D, 4D and HDlive keepsake ultrasound studio in Alamogordo, New Mexico, by appointment only.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Alamogordo",
+    "addressRegion": "NM",
+    "addressCountry": "US"
+  },
+  "priceRange": "$60-$90",
+  "sameAs": [
+    "https://www.facebook.com/people/Baby-Beats/61566457473253/"
+  ]
+}

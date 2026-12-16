@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Baby Beats — seasonal Christmas trim (remove this file + its <link> and the
+   .xmas-* markup in each page's <body> once the season ends).
+   ========================================================================== */
+
+.xmas-lights, .xmas-side { pointer-events: none; }
+
+.xmas-lights {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; height: 40px;
+  padding-inline: 10px;
+  background: linear-gradient(180deg, #1f4a33, #163a28);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+.xmas-lights__strand { flex: 1 1 auto; width: 100%; height: 40px; }
+.xmas-wreath { width: 32px; height: 32px; flex: none; }
+
+.xmas-side {
+  position: fixed; top: 0; bottom: 0; width: 40px; z-index: 5;
+  background: linear-gradient(180deg, #1f4a33, #163a28);
+}
+.xmas-side--left  { left: 0; }
+.xmas-side--right { right: 0; }
+.xmas-side__strand { width: 100%; height: 100%; }
+
+@media (max-width: 1499px) {
+  .xmas-side { display: none; }
+}
+@media (max-width: 420px) {
+  .xmas-wreath { width: 24px; height: 24px; }
+}
+
+.bulb {
+  transform-box: fill-box; transform-origin: center;
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+.bulb--a { fill: #E3B23C; animation-delay: 0s; }
+.bulb--b { fill: #D96B7A; animation-delay: .4s; }
+.bulb--c { fill: #8FD1A8; animation-delay: .8s; }
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: .4; filter: brightness(.75); }
+  50%      { opacity: 1;  filter: brightness(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb { animation: none; opacity: .9; }
+}
+
+/* ---------- falling snow -------------------------------------------------- */
+
+.xmas-snow {
+  position: fixed; inset: 0; z-index: 40;
+  pointer-events: none; overflow: hidden;
+}
+.xmas-snow .flake {
+  position: absolute; top: -10px; left: 0;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 1px rgba(120, 140, 165, .35), 0 0 7px 1px rgba(255, 255, 255, .9);
+  animation-name: xmas-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+
+@keyframes xmas-fall {
+  0%   { transform: translate3d(0, -10px, 0); }
+  50%  { transform: translate3d(10px, 55vh, 0); }
+  100% { transform: translate3d(-10px, 110vh, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+}
+
+/* ---------- garland divider between sections ------------------------------ */
+
+section + section { position: relative; }
+section + section::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9px;
+  background-repeat: repeat-x;
+  background-size: 26px 9px;
+  background-position: 0 1px, 13px 3px;
+  background-image:
+    radial-gradient(circle, #3f6b4e 3.2px, transparent 3.6px),
+    radial-gradient(circle, #B23A4E 1.6px, transparent 2px);
+  opacity: .65;
+  pointer-events: none;
+}
+
+/* ---------- holly sprig on pricing cards ----------------------------------- */
+
+.price { position: relative; }
+.price::before {
+  content: "";
+  position: absolute; top: -11px; right: -9px; width: 38px; height: 38px;
+  background-repeat: no-repeat; background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 6 C10 10 8 20 14 26 C18 22 18 16 20 6 Z' fill='%233f6b4e'/%3E%3Cpath d='M20 6 C30 10 32 20 26 26 C22 22 22 16 20 6 Z' fill='%232f5640'/%3E%3Ccircle cx='17' cy='29' r='3' fill='%23B23A4E'/%3E%3Ccircle cx='23' cy='29' r='3' fill='%23B23A4E'/%3E%3Ccircle cx='20' cy='33' r='3' fill='%238F2D3D'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ---------- keep the sticky header from covering the side garlands -------- */
+
+@media (min-width: 1500px) {
+  .site-header {
+    max-width: var(--page);
+    margin-inline: auto;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  }
+}
+
+/* ---------- footer wreath --------------------------------------------------- */
+
+.xmas-footer-wreath { text-align: center; margin-bottom: 26px; }
+.xmas-footer-wreath .xmas-wreath { width: 52px; height: 52px; margin: 0 auto 10px; }
+.xmas-footer-wreath__text {
+  font-family: var(--serif); font-style: italic; color: #D9D8DA;
+  font-size: .95rem; margin: 0;
+}

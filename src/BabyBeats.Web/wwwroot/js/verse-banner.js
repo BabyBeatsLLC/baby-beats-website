@@ -1,49 +1,27 @@
-/* Baby Beats — rotating Scripture verse (ESV). Advances one verse each time any page loads. */
+/* Baby Beats — rotating Scripture verse (ESV). Advances one verse each time any page loads.
+   Swapped to Christmas/Nativity verses for the holiday season — see git history for the
+   year-round pregnancy/birth verse set to restore after Christmas. */
 (function () {
   "use strict";
 
   var VERSES = [
     {
-      ref: "Psalm 139:13–14",
-      text: "For you formed my inward parts; you knitted me together in my mother’s womb. " +
-        "I praise you, for I am fearfully and wonderfully made."
+      ref: "Luke 2:10–11",
+      text: "And the angel said to them, ‘Fear not, for behold, I bring you good news of great joy " +
+        "that will be for all the people. For unto you is born this day in the city of David a " +
+        "Savior, who is Christ the Lord.’"
     },
     {
-      ref: "Luke 1:46–49",
-      text: "My soul magnifies the Lord, and my spirit rejoices in God my Savior, for he has looked on " +
-        "the humble estate of his servant. For behold, from now on all generations will call me blessed."
+      ref: "Luke 2:6–7",
+      text: "And while they were there, the time came for her to give birth. And she gave birth to " +
+        "her firstborn son and wrapped him in swaddling cloths and laid him in a manger, because " +
+        "there was no place for them in the inn."
     },
     {
-      ref: "Luke 1:41–44",
-      text: "And when Elizabeth heard the greeting of Mary, the baby leaped in her womb… " +
-        "‘Blessed are you among women, and blessed is the fruit of your womb!’"
-    },
-    {
-      ref: "Luke 1:58",
-      text: "And her neighbors and relatives heard that the Lord had shown great mercy to her, and they " +
-        "rejoiced with her."
-    },
-    {
-      ref: "John 16:21",
-      text: "When a woman is giving birth, she has sorrow because her hour has come, but when she has " +
-        "delivered the baby, she no longer remembers the anguish, for joy that a human being has been " +
-        "born into the world."
-    },
-    {
-      ref: "Genesis 21:6",
-      text: "And Sarah said, ‘God has made laughter for me; everyone who hears will laugh over me.’"
-    },
-    {
-      ref: "Genesis 30:23",
-      text: "She conceived and bore a son and said, ‘God has taken away my reproach.’"
-    },
-    {
-      ref: "1 Samuel 2:1",
-      text: "My heart exults in the Lord; my horn is exalted in the Lord."
-    },
-    {
-      ref: "1 Samuel 1:27",
-      text: "For this child I prayed, and the Lord has granted me my petition that I made to him."
+      ref: "Luke 2:13–14",
+      text: "And suddenly there was with the angel a multitude of the heavenly host praising God and " +
+        "saying, ‘Glory to God in the highest, and on earth peace among those with whom he is " +
+        "pleased!’"
     },
     {
       ref: "Isaiah 9:6",
@@ -51,13 +29,50 @@
         "Everlasting Father, Prince of Peace."
     },
     {
-      ref: "Psalm 127:3",
-      text: "Behold, children are a heritage from the Lord, the fruit of the womb a reward."
+      ref: "Matthew 1:23",
+      text: "‘Behold, the virgin shall conceive and bear a son, and they shall call his name " +
+        "Immanuel’ (which means, God with us)."
     },
     {
-      ref: "Psalm 128:3",
-      text: "Your wife will be like a fruitful vine within your house; your children will be like olive " +
-        "shoots around your table."
+      ref: "Luke 1:30–31",
+      text: "And the angel said to her, ‘Do not be afraid, Mary, for you have found favor with God. " +
+        "And behold, you will conceive in your womb and bear a son, and you shall call his name " +
+        "Jesus.’"
+    },
+    {
+      ref: "John 1:14",
+      text: "And the Word became flesh and dwelt among us, and we have seen his glory, glory as of " +
+        "the only Son from the Father, full of grace and truth."
+    },
+    {
+      ref: "Micah 5:2",
+      text: "But you, O Bethlehem Ephrathah, who are too little to be among the clans of Judah, from " +
+        "you shall come forth for me one who is to be ruler in Israel, whose origin is from of old, " +
+        "from ancient days."
+    },
+    {
+      ref: "Matthew 2:10–11",
+      text: "When they saw the star, they rejoiced exceedingly with great joy. And going into the " +
+        "house, they saw the child with Mary his mother, and they fell down and worshiped him."
+    },
+    {
+      ref: "Galatians 4:4–5",
+      text: "But when the fullness of time had come, God sent forth his Son, born of woman, born " +
+        "under the law, to redeem those who were under the law, so that we might receive adoption " +
+        "as sons."
+    },
+    {
+      ref: "Titus 2:11",
+      text: "For the grace of God has appeared, bringing salvation for all people."
+    },
+    {
+      ref: "1 John 4:9",
+      text: "In this the love of God was made manifest among us, that God sent his only Son into the " +
+        "world, so that we might live through him."
+    },
+    {
+      ref: "Luke 2:19",
+      text: "But Mary treasured up all these things, pondering them in her heart."
     }
   ];
 

@@ -57,27 +57,23 @@ $authHeader = @{ Authorization = "cpanel $($cred.username):$($cred.token)" }
 $base = "https://$($cred.host):2083/execute"
 
 function Invoke-Uapi {
-    param([string] $Module, [string] $Function, [string] $Method = 'GET')
+    param([string] $Module, [string] $Function, [hashtable] $ExtraBody = @{})
     $uri = "$base/$Module/$Function"
-    $body = @{ repository_root = $RepositoryRoot }
-    if ($Method -eq 'GET') {
-        Invoke-RestMethod -Uri $uri -Headers $authHeader -Method Get -Body $body
-    } else {
-        Invoke-RestMethod -Uri $uri -Headers $authHeader -Method Post -Body $body
-    }
+    $body = @{ repository_root = $RepositoryRoot } + $ExtraBody
+    Invoke-RestMethod -Uri $uri -Headers $authHeader -Method Post -Body $body
 }
 
 # ---------------------------------------------------------------- pull latest on server
 
 Write-Step 'Pulling latest commit into the server-side repo'
-$update = Invoke-Uapi -Module 'VersionControl' -Function 'update' -Method 'GET'
+$update = Invoke-Uapi -Module 'VersionControl' -Function 'update' -ExtraBody @{ branch = $Branch }
 if ($update.errors) { throw "VersionControl/update failed: $($update.errors -join '; ')" }
 Write-Ok "Server repo now at $($update.data.last_update.identifier.Substring(0,7))"
 
 # ---------------------------------------------------------------- deploy
 
 Write-Step 'Deploying (running .cpanel.yml tasks into public_html)'
-$deploy = Invoke-Uapi -Module 'VersionControlDeployment' -Function 'create' -Method 'POST'
+$deploy = Invoke-Uapi -Module 'VersionControlDeployment' -Function 'create'
 if ($deploy.errors) { throw "VersionControlDeployment/create failed: $($deploy.errors -join '; ')" }
 Write-Ok "Deploy queued (deploy_id $($deploy.data.deploy_id))"
 

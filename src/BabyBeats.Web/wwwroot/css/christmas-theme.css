@@ -115,9 +115,3 @@ section + section::before {
   font-family: var(--serif); font-style: italic; color: #D9D8DA;
   font-size: .95rem; margin: 0;
 }
-
-/* ---------- Santa hat on the hero bear -------------------------------------- */
-
-.santa-hat .hat-body { fill: #B23A4E; stroke: none; }
-.santa-hat .hat-trim { fill: #fff; stroke: none; }
-.santa-hat .hat-pompom { fill: #fff; stroke: none; }

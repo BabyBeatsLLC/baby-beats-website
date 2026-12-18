@@ -6,3 +6,5 @@ publish/
 appsettings.Production.json
 appsettings.*.local.json
 App_Data/
+DEPLOYING.md
+.cpanel-api-token

@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/hyovaj9c6uck/public_html/
+    - /bin/cp -R src/BabyBeats.Web/wwwroot/. $DEPLOYPATH

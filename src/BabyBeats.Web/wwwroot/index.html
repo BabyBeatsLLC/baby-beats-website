@@ -8,7 +8,7 @@
 <meta name="description" content="Elective 3D, 4D and HDlive ultrasound in Alamogordo, New Mexico. A registered sonographer and a private studio built for families.">
 <link rel="preload" href="/css/site.css?v=5" as="style">
 <link rel="stylesheet" href="/css/site.css?v=5">
-<link rel="stylesheet" href="/css/christmas-theme.css?v=7">
+<link rel="stylesheet" href="/css/christmas-theme.css?v=8">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://www.babybeatsllc.com/">
 <script type="application/ld+json" src="/business.json"></script>
@@ -215,6 +215,12 @@
           <path d="M202 170c-3.5-4.5-18-15-18-25 0-7 6-10.5 11-10.5 3.5 0 6.5 2.5 7 5 .5-2.5 3.5-5 7-5 5 0 11 3.5 11 10.5 0 10-14.5 20.5-18 25z"/>
           <path d="M202 170c-3.5-4.5-18-15-18-25 0-7 6-10.5 11-10.5 3.5 0 6.5 2.5 7 5 .5-2.5 3.5-5 7-5 5 0 11 3.5 11 10.5 0 10-14.5 20.5-18 25z"/>
         </g>
+
+        <g class="santa-hat" aria-hidden="true">
+          <path class="hat-body" d="M128,86 C118,30 168,-12 215,-4 C278,8 312,50 304,86 C300,100 268,78 228,77 C188,76 150,92 128,86 Z"/>
+          <path class="hat-trim" d="M120,76 C160,58 248,58 286,75 C290,90 290,102 286,111 C248,92 160,92 120,111 C116,100 116,87 120,76 Z"/>
+          <circle class="hat-pompom" cx="302" cy="78" r="15"/>
+        </g>
       </svg>
 
       <div class="hero__badge">
@@ -232,11 +238,13 @@
     </div>
     <div>
       <span class="tag">Through December 31</span>
+      <p class="xmas-countdown" id="xmas-countdown" hidden><strong id="xmas-days"></strong> <span id="xmas-days-label"></span></p>
       <h2>A Little Heartbeat for Christmas</h2>
       <p class="lede">
         Every Heartbeat Bear comes with a free ornament holding your baby&rsquo;s ultrasound
         photo &mdash; a sweet keepsake for baby&rsquo;s first Christmas.
       </p>
+      <p class="form-note form-note--highlight">Only through December 31 &mdash; don&rsquo;t miss your chance to gift a Heartbeat Bear this Christmas.</p>
       <a class="btn btn--primary" href="/services">See the Heartbeat Bear &rarr;</a>
     </div>
   </div>
@@ -539,5 +547,6 @@
 </footer>
 
 <script src="/js/site.js" defer></script>
+<script src="/js/christmas-countdown.js?v=1"></script>
 </body>
 </html>

@@ -115,3 +115,18 @@ section + section::before {
   font-family: var(--serif); font-style: italic; color: #D9D8DA;
   font-size: .95rem; margin: 0;
 }
+
+/* ---------- Santa hat on the hero bear -------------------------------------- */
+
+.santa-hat .hat-body { fill: #B23A4E; stroke: none; }
+.santa-hat .hat-trim { fill: #fff; stroke: none; }
+.santa-hat .hat-pompom { fill: #fff; stroke: none; }
+
+/* ---------- Christmas countdown near the homepage promo --------------------- */
+
+.xmas-countdown {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  font-family: var(--serif); font-style: italic; color: #8a1f30;
+  margin: 0 0 14px;
+}
+.xmas-countdown strong { font-size: 1.3rem; font-style: normal; }

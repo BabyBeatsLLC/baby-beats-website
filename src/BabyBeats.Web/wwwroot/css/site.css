@@ -560,7 +560,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 /* ---------- gallery ------------------------------------------------------ */
 
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 640px; margin-inline: auto; }
 .gallery-grid__item { display: block; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm); cursor: zoom-in; }
 .gallery-grid__item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; transition: transform .3s; }
 .gallery-grid__item:hover img, .gallery-grid__item:focus-visible img { transform: scale(1.05); }

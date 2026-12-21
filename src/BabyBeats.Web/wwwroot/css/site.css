@@ -580,6 +580,19 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 .lightbox__close:hover { background: #fff; }
 
+.lightbox__nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+  border: none; background: rgba(255, 255, 255, .92); color: var(--charcoal); font-size: 2rem;
+  line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.lightbox__nav:hover { background: #fff; }
+.lightbox__nav[hidden] { display: none; }
+.lightbox__prev { left: 14px; }
+.lightbox__next { right: 14px; }
+@media (max-width: 760px) {
+  .lightbox__nav { width: 40px; height: 40px; font-size: 1.6rem; }
+}
+
 /* ---------- FAQ --------------------------------------------------------- */
 
 .faq { border-top: 1px solid var(--hairline); }

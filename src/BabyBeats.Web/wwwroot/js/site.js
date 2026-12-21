@@ -115,30 +115,56 @@
       var lightbox = document.createElement("div");
       lightbox.className = "lightbox";
       lightbox.hidden = true;
-      lightbox.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><img alt="">';
+      lightbox.innerHTML =
+        '<button class="lightbox__close" type="button" aria-label="Close">&times;</button>' +
+        '<button class="lightbox__nav lightbox__prev" type="button" aria-label="Previous photo">&lsaquo;</button>' +
+        '<img alt="">' +
+        '<button class="lightbox__nav lightbox__next" type="button" aria-label="Next photo">&rsaquo;</button>';
       document.body.appendChild(lightbox);
       var lightboxImg = lightbox.querySelector("img");
+      var prevBtn = lightbox.querySelector(".lightbox__prev");
+      var nextBtn = lightbox.querySelector(".lightbox__next");
+      var currentIndex = 0;
+
+      if (galleryItems.length < 2) {
+        prevBtn.hidden = true;
+        nextBtn.hidden = true;
+      }
+
+      var showAt = function (index) {
+        if (index < 0) index = galleryItems.length - 1;
+        if (index >= galleryItems.length) index = 0;
+        currentIndex = index;
+        var item = galleryItems[currentIndex];
+        lightboxImg.src = item.getAttribute("href");
+        lightboxImg.alt = item.querySelector("img").alt;
+        lightbox.hidden = false;
+      };
 
       var closeLightbox = function () {
         lightbox.hidden = true;
         lightboxImg.src = "";
       };
 
-      galleryItems.forEach(function (item) {
+      galleryItems.forEach(function (item, index) {
         item.addEventListener("click", function (e) {
           e.preventDefault();
-          lightboxImg.src = item.getAttribute("href");
-          lightboxImg.alt = item.querySelector("img").alt;
-          lightbox.hidden = false;
+          showAt(index);
         });
       });
+
+      prevBtn.addEventListener("click", function () { showAt(currentIndex - 1); });
+      nextBtn.addEventListener("click", function () { showAt(currentIndex + 1); });
 
       lightbox.querySelector(".lightbox__close").addEventListener("click", closeLightbox);
       lightbox.addEventListener("click", function (e) {
         if (e.target === lightbox) closeLightbox();
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
+        if (lightbox.hidden) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") showAt(currentIndex - 1);
+        if (e.key === "ArrowRight") showAt(currentIndex + 1);
       });
     }
   }

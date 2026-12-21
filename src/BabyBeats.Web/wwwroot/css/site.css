@@ -558,6 +558,28 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .boutique-strip img:nth-child(4) { display: block; }
 @media (max-width: 760px) { .boutique-strip { grid-template-columns: repeat(2, 1fr); } }
 
+/* ---------- gallery ------------------------------------------------------ */
+
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.gallery-grid__item { display: block; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm); cursor: zoom-in; }
+.gallery-grid__item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; transition: transform .3s; }
+.gallery-grid__item:hover img, .gallery-grid__item:focus-visible img { transform: scale(1.05); }
+.gallery-empty { text-align: center; color: var(--muted); padding: 48px 0; font-size: 1.05rem; }
+.gallery-empty[hidden] { display: none; }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(20, 18, 16, .92);
+}
+.lightbox[hidden] { display: none; }
+.lightbox img { max-width: 92vw; max-height: 88vh; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+.lightbox__close {
+  position: absolute; top: 18px; right: 22px; width: 40px; height: 40px; border-radius: 50%;
+  border: none; background: rgba(255, 255, 255, .92); color: var(--charcoal); font-size: 1.4rem;
+  line-height: 1; cursor: pointer;
+}
+.lightbox__close:hover { background: #fff; }
+
 /* ---------- FAQ --------------------------------------------------------- */
 
 .faq { border-top: 1px solid var(--hairline); }

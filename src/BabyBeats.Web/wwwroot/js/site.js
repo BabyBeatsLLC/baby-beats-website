@@ -104,6 +104,45 @@
     introVideoObserver.observe(introVideo);
   }
 
+  /* --- gallery: empty state + click-to-enlarge lightbox ----------------- */
+  var galleryGrid = document.getElementById("gallery-grid");
+  if (galleryGrid) {
+    var galleryItems = galleryGrid.querySelectorAll(".gallery-grid__item");
+    var galleryEmpty = document.getElementById("gallery-empty");
+    if (galleryEmpty) galleryEmpty.hidden = galleryItems.length > 0;
+
+    if (galleryItems.length) {
+      var lightbox = document.createElement("div");
+      lightbox.className = "lightbox";
+      lightbox.hidden = true;
+      lightbox.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><img alt="">';
+      document.body.appendChild(lightbox);
+      var lightboxImg = lightbox.querySelector("img");
+
+      var closeLightbox = function () {
+        lightbox.hidden = true;
+        lightboxImg.src = "";
+      };
+
+      galleryItems.forEach(function (item) {
+        item.addEventListener("click", function (e) {
+          e.preventDefault();
+          lightboxImg.src = item.getAttribute("href");
+          lightboxImg.alt = item.querySelector("img").alt;
+          lightbox.hidden = false;
+        });
+      });
+
+      lightbox.querySelector(".lightbox__close").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
+      });
+    }
+  }
+
   /* --- booking page: show which package they picked, since Square's --------
      widget cannot be pre-filled by URL ------------------------------------ */
   var packageHint = document.getElementById("package-hint");
